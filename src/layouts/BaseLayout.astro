@@ -36,7 +36,7 @@ const { dir } = LOCALE_META[locale];
         const theme = stored || (prefersDark ? 'dark' : 'light');
         document.documentElement.setAttribute('data-theme', theme);
 
-        const layout = localStorage.getItem('layout') || 'centered';
+        const layout = localStorage.getItem('layout') || 'wide';
         document.documentElement.setAttribute('data-layout', layout);
       })();
     </script>
@@ -72,7 +72,7 @@ const { dir } = LOCALE_META[locale];
         const layoutBtn = document.querySelector('[data-layout-toggle]');
         layoutBtn?.addEventListener('click', () => {
           const current = document.documentElement.getAttribute('data-layout');
-          const next = current === 'wide' ? 'centered' : 'wide';
+          const next = current === 'centered' ? 'wide' : 'centered';
           document.documentElement.setAttribute('data-layout', next);
           localStorage.setItem('layout', next);
         });

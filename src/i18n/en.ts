@@ -33,7 +33,7 @@ export const en = {
     contact: 'Contact',
     menuLabel: 'Toggle menu',
     themeLabel: 'Toggle theme',
-    layoutLabel: 'Toggle layout width (Centered / Full-width)',
+    layoutLabel: 'Toggle layout width (Wide / Narrow)',
     langLabel: 'Switch language',
   },
   hero: {

@@ -33,7 +33,7 @@ export const tr = {
     contact: 'İletişim',
     menuLabel: 'Menüyü aç',
     themeLabel: 'Tema değiştir',
-    layoutLabel: 'Genişlik değiştir (Ortalı / Tam Genişlik)',
+    layoutLabel: 'Genişliği değiştir (Geniş / Daraltılmış)',
     langLabel: 'Dili değiştir',
   },
   hero: {

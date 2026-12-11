@@ -79,7 +79,6 @@ export const tr = {
     ],
     jokes: [
       'Bir yazılımcı markete gider: "1 ekmek al, yumurta varsa 6 tane al." Eve 6 ekmekle döner.',
-      'İki yazılımcı konuşur: "Benim bilgisayarımda çalışıyor!" — "O zaman bilgisayarını müşteriye kargolayalım."',
       'Senior developer olmak, Google’da ne arayacağını Junior’dan daha hızlı bilmektir. (Artık prompt yazmak da dahil.)',
       'SQL sorgusu bir bara girer, iki tabloya yaklaşır ve sorar: "Size katılabilir miyim?"',
       'Backend’ci frontend yazınca: "Çalışıyor mu? Çalışıyor. Div ortalanmış mı? Bakmasak olur mu?"',
@@ -87,7 +86,7 @@ export const tr = {
       'Git commit mesajları: 1) feat: ilk yapı 2) fix: küçük düzeltme 3) fix: bu sefer kesin oldu 4) asdfghjkl.',
       'Cache temizlemek yazılımcıların "kapat aç düzelir" versiyonudur.',
       'AI çıktı çıkalı herkes "Ben aslında full-stack’im ya" diye geziyor — ben dahil.',
-      'Production’da Friday deploy atan yazılımcı, korku filmi izlemeye ihtiyaç duymaz.',
+      'Cuma akşamı canlıya deploy atan yazılımcının korku filmi izlemesine gerek yok.',
     ],
   },
   bento: {

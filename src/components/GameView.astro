@@ -1,47 +1,35 @@
 ---
 import { SITE } from '../config/site';
 import type { Locale } from '../i18n/config';
-import { getDictionary } from '../i18n/utils';
+import { getDictionary, getLocalizedPath } from '../i18n/utils';
 
 interface Props {
   locale: Locale;
+  game: 'snake' | 'breakout';
 }
 
-const { locale } = Astro.props;
+const { locale, game } = Astro.props;
 const t = getDictionary(locale);
 const workerBase: string = SITE.contact.workerEndpoint;
 const leaderboardEndpoint = workerBase ? `${workerBase.replace(/\/$/, '')}/leaderboard` : '';
+const gameMeta = t.game.games.find((g) => g.id === game) ?? t.game.games[0];
+const backHref = getLocalizedPath('game', locale);
 ---
 
 <section class="section">
   <div class="container">
-    <span class="eyebrow">{t.game.eyebrow}</span>
-    <h1 class="page-title">{t.game.title}</h1>
-    <p class="page-subtitle">{t.game.subtitle}</p>
-
-    <div class="game-picker" role="tablist" aria-label={t.game.title}>
-      {
-        t.game.games.map((g, idx) => (
-          <button
-            type="button"
-            role="tab"
-            class:list={['play-card game-tab', { 'is-active': idx === 0 }]}
-            aria-selected={idx === 0 ? 'true' : 'false'}
-            data-game-tab={g.id}
-          >
-            <div class="game-tab-head">
-              <span class="game-tab-icon" aria-hidden="true">{g.icon}</span>
-              <span class="game-tab-name">{g.name}</span>
-            </div>
-            <p class="game-tab-desc">{g.desc}</p>
-          </button>
-        ))
-      }
+    <div class="game-topbar">
+      <a href={backHref} class="btn back-btn">← {t.game.backToGames}</a>
     </div>
+
+    <span class="eyebrow">{t.game.eyebrow}</span>
+    <h1 class="page-title">{gameMeta.icon} {gameMeta.name}</h1>
+    <p class="page-subtitle">{gameMeta.desc}</p>
 
     <div
       class="game-layout"
       data-arcade-root
+      data-game={game}
       data-endpoint={leaderboardEndpoint}
       data-start-label={t.game.start}
       data-restart-label={t.game.restart}
@@ -49,128 +37,126 @@ const leaderboardEndpoint = workerBase ? `${workerBase.replace(/\/$/, '')}/leade
       data-resume-label={t.game.resume}
       data-saved-msg={t.game.savedMsg}
       data-empty-msg={t.game.leaderboardEmpty}
-      data-snake-ranks={JSON.stringify(t.game.ranks)}
-      data-breakout-ranks={JSON.stringify(t.game.breakoutRanks)}
-      data-snake-over={t.game.gameOverTitle}
-      data-breakout-over={t.game.breakoutGameOver}
+      data-ranks={JSON.stringify(game === 'snake' ? t.game.ranks : t.game.breakoutRanks)}
     >
-      <!-- SNAKE PANEL -->
-      <div class="play-card play-card--static game-card" data-game-panel="snake">
-        <div class="hud">
-          <div class="hud-stat">
-            <span class="hud-label">{t.game.score}</span>
-            <span class="hud-val" data-snake-score>0</span>
+      {
+        game === 'snake' ? (
+          <div class="play-card play-card--static game-card">
+            <div class="hud">
+              <div class="hud-stat">
+                <span class="hud-label">{t.game.score}</span>
+                <span class="hud-val" data-snake-score>0</span>
+              </div>
+              <div class="hud-stat">
+                <span class="hud-label">{t.game.best}</span>
+                <span class="hud-val" data-snake-best>0</span>
+              </div>
+              <div class="hud-stat">
+                <span class="hud-label">{t.game.globalBest}</span>
+                <span class="hud-val" data-global-best>—</span>
+              </div>
+            </div>
+
+            <div class="canvas-wrap">
+              <canvas width="420" height="420" class="game-canvas" data-snake-canvas></canvas>
+
+              <div class="overlay" data-snake-overlay>
+                <p class="overlay-title" data-snake-overlay-title>{gameMeta.icon} {gameMeta.name}</p>
+                <p class="overlay-sub" data-snake-overlay-sub>{t.game.controlsHint}</p>
+
+                <form class="save-form" data-save-form hidden>
+                  <input
+                    type="text"
+                    name="nickname"
+                    maxlength="16"
+                    required
+                    placeholder={t.game.nicknamePlaceholder}
+                    class="nick-input"
+                  />
+                  <button type="submit" class="btn btn--sky">{t.game.saveScore}</button>
+                </form>
+                <p class="save-msg" data-save-msg hidden></p>
+
+                <button type="button" class="btn btn--primary" data-snake-start>
+                  {t.game.start} ▶
+                </button>
+              </div>
+            </div>
+
+            <div class="controls-bar">
+              <p class="controls-hint">{t.game.controlsHint}</p>
+              <button type="button" class="btn" data-snake-pause disabled>
+                {t.game.pause}
+              </button>
+            </div>
+
+            <div class="dpad" aria-label="Touch controls">
+              <button type="button" class="dpad-btn dpad-up" data-dir="up" aria-label="Up">↑</button>
+              <button type="button" class="dpad-btn dpad-left" data-dir="left" aria-label="Left">←</button>
+              <button type="button" class="dpad-btn dpad-down" data-dir="down" aria-label="Down">↓</button>
+              <button type="button" class="dpad-btn dpad-right" data-dir="right" aria-label="Right">→</button>
+            </div>
           </div>
-          <div class="hud-stat">
-            <span class="hud-label">{t.game.best}</span>
-            <span class="hud-val" data-snake-best>0</span>
+        ) : (
+          <div class="play-card play-card--static game-card">
+            <div class="hud hud--4">
+              <div class="hud-stat">
+                <span class="hud-label">{t.game.score}</span>
+                <span class="hud-val" data-brk-score>0</span>
+              </div>
+              <div class="hud-stat">
+                <span class="hud-label">{t.game.level}</span>
+                <span class="hud-val" data-brk-level>1</span>
+              </div>
+              <div class="hud-stat">
+                <span class="hud-label">{t.game.lives}</span>
+                <span class="hud-val" data-brk-lives>❤️❤️❤️</span>
+              </div>
+              <div class="hud-stat">
+                <span class="hud-label">{t.game.best}</span>
+                <span class="hud-val" data-brk-best>0</span>
+              </div>
+            </div>
+
+            <div class="canvas-wrap canvas-wrap--wide">
+              <canvas width="480" height="400" class="game-canvas" data-brk-canvas></canvas>
+
+              <div class="overlay" data-brk-overlay>
+                <p class="overlay-title" data-brk-overlay-title>{gameMeta.icon} {gameMeta.name}</p>
+                <p class="overlay-sub" data-brk-overlay-sub>{t.game.breakoutControlsHint}</p>
+
+                <form class="save-form" data-save-form hidden>
+                  <input
+                    type="text"
+                    name="nickname"
+                    maxlength="16"
+                    required
+                    placeholder={t.game.nicknamePlaceholder}
+                    class="nick-input"
+                  />
+                  <button type="submit" class="btn btn--sky">{t.game.saveScore}</button>
+                </form>
+                <p class="save-msg" data-save-msg hidden></p>
+
+                <button type="button" class="btn btn--primary" data-brk-start>
+                  {t.game.start} ▶
+                </button>
+              </div>
+            </div>
+
+            <div class="controls-bar">
+              <p class="controls-hint">{t.game.breakoutControlsHint}</p>
+              <button type="button" class="btn" data-brk-pause disabled>
+                {t.game.pause}
+              </button>
+            </div>
           </div>
-          <div class="hud-stat">
-            <span class="hud-label">{t.game.globalBest}</span>
-            <span class="hud-val" data-global-best="snake">—</span>
-          </div>
-        </div>
+        )
+      }
 
-        <div class="canvas-wrap">
-          <canvas width="420" height="420" class="game-canvas" data-snake-canvas></canvas>
-
-          <div class="overlay" data-snake-overlay>
-            <p class="overlay-title" data-snake-overlay-title>🐍 Snake</p>
-            <p class="overlay-sub" data-snake-overlay-sub>{t.game.controlsHint}</p>
-
-            <form class="save-form" data-save-form="snake" hidden>
-              <input
-                type="text"
-                name="nickname"
-                maxlength="16"
-                required
-                placeholder={t.game.nicknamePlaceholder}
-                class="nick-input"
-              />
-              <button type="submit" class="btn btn--sky">{t.game.saveScore}</button>
-            </form>
-            <p class="save-msg" data-save-msg="snake" hidden></p>
-
-            <button type="button" class="btn btn--primary" data-snake-start>
-              {t.game.start} ▶
-            </button>
-          </div>
-        </div>
-
-        <div class="controls-bar">
-          <p class="controls-hint">{t.game.controlsHint}</p>
-          <button type="button" class="btn" data-snake-pause disabled>
-            {t.game.pause}
-          </button>
-        </div>
-
-        <div class="dpad" aria-label="Touch controls">
-          <button type="button" class="dpad-btn dpad-up" data-dir="up" aria-label="Up">↑</button>
-          <button type="button" class="dpad-btn dpad-left" data-dir="left" aria-label="Left">←</button>
-          <button type="button" class="dpad-btn dpad-down" data-dir="down" aria-label="Down">↓</button>
-          <button type="button" class="dpad-btn dpad-right" data-dir="right" aria-label="Right">→</button>
-        </div>
-      </div>
-
-      <!-- BREAKOUT PANEL -->
-      <div class="play-card play-card--static game-card" data-game-panel="breakout" hidden>
-        <div class="hud hud--4">
-          <div class="hud-stat">
-            <span class="hud-label">{t.game.score}</span>
-            <span class="hud-val" data-brk-score>0</span>
-          </div>
-          <div class="hud-stat">
-            <span class="hud-label">{t.game.level}</span>
-            <span class="hud-val" data-brk-level>1</span>
-          </div>
-          <div class="hud-stat">
-            <span class="hud-label">{t.game.lives}</span>
-            <span class="hud-val" data-brk-lives>❤️❤️❤️</span>
-          </div>
-          <div class="hud-stat">
-            <span class="hud-label">{t.game.best}</span>
-            <span class="hud-val" data-brk-best>0</span>
-          </div>
-        </div>
-
-        <div class="canvas-wrap canvas-wrap--wide">
-          <canvas width="480" height="400" class="game-canvas" data-brk-canvas></canvas>
-
-          <div class="overlay" data-brk-overlay>
-            <p class="overlay-title" data-brk-overlay-title>🧱 Breakout</p>
-            <p class="overlay-sub" data-brk-overlay-sub>{t.game.breakoutControlsHint}</p>
-
-            <form class="save-form" data-save-form="breakout" hidden>
-              <input
-                type="text"
-                name="nickname"
-                maxlength="16"
-                required
-                placeholder={t.game.nicknamePlaceholder}
-                class="nick-input"
-              />
-              <button type="submit" class="btn btn--sky">{t.game.saveScore}</button>
-            </form>
-            <p class="save-msg" data-save-msg="breakout" hidden></p>
-
-            <button type="button" class="btn btn--primary" data-brk-start>
-              {t.game.start} ▶
-            </button>
-          </div>
-        </div>
-
-        <div class="controls-bar">
-          <p class="controls-hint">{t.game.breakoutControlsHint}</p>
-          <button type="button" class="btn" data-brk-pause disabled>
-            {t.game.pause}
-          </button>
-        </div>
-      </div>
-
-      <!-- LEADERBOARD (PER-GAME) -->
       <aside class="play-card leaderboard-card">
         <div class="lb-head">
-          <h2>🏆 <span data-lb-game-name>Snake</span> — {t.game.leaderboardTitle}</h2>
+          <h2>🏆 {gameMeta.name} — {t.game.leaderboardTitle}</h2>
         </div>
 
         {
@@ -192,30 +178,33 @@ const leaderboardEndpoint = workerBase ? `${workerBase.replace(/\/$/, '')}/leade
     const root = document.querySelector('[data-arcade-root]');
     if (!root) return;
 
+    const game = root.getAttribute('data-game') || 'snake';
     const endpoint = root.getAttribute('data-endpoint') || '';
-    const startLabel = root.getAttribute('data-start-label') || 'Start';
     const restartLabel = root.getAttribute('data-restart-label') || 'Restart';
     const pauseLabel = root.getAttribute('data-pause-label') || 'Pause';
     const resumeLabel = root.getAttribute('data-resume-label') || 'Resume';
     const savedMsg = root.getAttribute('data-saved-msg') || 'Saved!';
     const emptyMsg = root.getAttribute('data-empty-msg') || 'No scores yet.';
-    const snakeRanks = JSON.parse(root.getAttribute('data-snake-ranks') || '[]');
-    const breakoutRanks = JSON.parse(root.getAttribute('data-breakout-ranks') || '[]');
+    const ranks = JSON.parse(root.getAttribute('data-ranks') || '[]');
 
     const lbList = root.querySelector('[data-leaderboard-list]');
-    const lbGameName = root.querySelector('[data-lb-game-name]');
-    const tabs = document.querySelectorAll('[data-game-tab]');
-    const panels = root.querySelectorAll('[data-game-panel]');
+    const globalBestEl = root.querySelector('[data-global-best]');
+    const saveForm = root.querySelector('[data-save-form]');
+    const saveMsgEl = root.querySelector('[data-save-msg]');
+    const nickInput = saveForm?.querySelector('input[name="nickname"]');
 
-    let activeGame = 'snake';
-    const lastScores = { snake: 0, breakout: 0 };
+    let lastScore = 0;
 
-    // ---------- SHARED LEADERBOARD ----------
+    if (nickInput) {
+      const savedNick = localStorage.getItem('gorkem-snake-nick') || '';
+      if (savedNick) nickInput.value = savedNick;
+    }
+
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
-    function getLocalLb(game) {
+    function getLocalLb() {
       try {
         return JSON.parse(localStorage.getItem(`gorkem-lb-${game}`) || '[]');
       } catch {
@@ -223,16 +212,14 @@ const leaderboardEndpoint = workerBase ? `${workerBase.replace(/\/$/, '')}/leade
       }
     }
 
-    function setLocalLb(game, scores) {
+    function setLocalLb(scores) {
       try {
         localStorage.setItem(`gorkem-lb-${game}`, JSON.stringify(scores.slice(0, 10)));
       } catch {}
     }
 
-    function renderLeaderboard(game, scores) {
-      if (game !== activeGame) return;
-      const globalEl = root.querySelector(`[data-global-best="${game}"]`);
-      if (globalEl) globalEl.textContent = scores.length > 0 ? String(scores[0].score) : '—';
+    function renderLeaderboard(scores) {
+      if (globalBestEl) globalBestEl.textContent = scores.length > 0 ? String(scores[0].score) : '—';
       if (!lbList) return;
       if (!scores.length) {
         lbList.innerHTML = `<li class="lb-empty">${escapeHtml(emptyMsg)}</li>`;
@@ -251,69 +238,58 @@ const leaderboardEndpoint = workerBase ? `${workerBase.replace(/\/$/, '')}/leade
         .join('');
     }
 
-    async function loadLeaderboard(game) {
+    async function loadLeaderboard() {
       if (!endpoint) {
-        renderLeaderboard(game, getLocalLb(game));
+        renderLeaderboard(getLocalLb());
         return;
       }
       try {
         const res = await fetch(`${endpoint}?game=${encodeURIComponent(game)}`);
         if (!res.ok) throw new Error();
         const data = await res.json();
-        renderLeaderboard(game, Array.isArray(data.scores) ? data.scores : []);
+        renderLeaderboard(Array.isArray(data.scores) ? data.scores : []);
       } catch {
-        renderLeaderboard(game, getLocalLb(game));
+        renderLeaderboard(getLocalLb());
       }
     }
 
-    // Wire both save forms
-    ['snake', 'breakout'].forEach((game) => {
-      const form = root.querySelector(`[data-save-form="${game}"]`);
-      const msgEl = root.querySelector(`[data-save-msg="${game}"]`);
-      const nickInput = form?.querySelector('input[name="nickname"]');
-      if (nickInput) {
-        const savedNick = localStorage.getItem('gorkem-snake-nick') || '';
-        if (savedNick) nickInput.value = savedNick;
+    saveForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = (nickInput?.value || '').trim().slice(0, 16);
+      if (!name || lastScore <= 0) return;
+      localStorage.setItem('gorkem-snake-nick', name);
+      const btn = saveForm.querySelector('button[type="submit"]');
+      if (btn) btn.setAttribute('disabled', 'true');
+
+      if (!endpoint) {
+        const scores = getLocalLb();
+        scores.push({ name, score: lastScore, date: new Date().toISOString().slice(0, 10) });
+        scores.sort((a, b) => b.score - a.score);
+        setLocalLb(scores);
+        renderLeaderboard(scores);
+      } else {
+        try {
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ game, name, score: lastScore }),
+          });
+          if (res.ok) {
+            const data = await res.json();
+            renderLeaderboard(Array.isArray(data.scores) ? data.scores : []);
+          }
+        } catch {}
       }
-      form?.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const name = (nickInput?.value || '').trim().slice(0, 16);
-        const score = lastScores[game];
-        if (!name || score <= 0) return;
-        localStorage.setItem('gorkem-snake-nick', name);
-        const btn = form.querySelector('button[type="submit"]');
-        if (btn) btn.setAttribute('disabled', 'true');
 
-        if (!endpoint) {
-          const scores = getLocalLb(game);
-          scores.push({ name, score, date: new Date().toISOString().slice(0, 10) });
-          scores.sort((a, b) => b.score - a.score);
-          setLocalLb(game, scores);
-          renderLeaderboard(game, scores);
-        } else {
-          try {
-            const res = await fetch(endpoint, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ game, name, score }),
-            });
-            if (res.ok) {
-              const data = await res.json();
-              renderLeaderboard(game, Array.isArray(data.scores) ? data.scores : []);
-            }
-          } catch {}
-        }
-
-        form.setAttribute('hidden', '');
-        if (msgEl) {
-          msgEl.textContent = `✓ ${savedMsg}`;
-          msgEl.removeAttribute('hidden');
-        }
-        if (btn) btn.removeAttribute('disabled');
-      });
+      saveForm.setAttribute('hidden', '');
+      if (saveMsgEl) {
+        saveMsgEl.textContent = `✓ ${savedMsg}`;
+        saveMsgEl.removeAttribute('hidden');
+      }
+      if (btn) btn.removeAttribute('disabled');
     });
 
-    function getRank(ranks, score) {
+    function getRank(score) {
       let current = ranks[0] || { title: '', comment: '' };
       for (const r of ranks) {
         if (score >= r.min) current = r;
@@ -321,575 +297,419 @@ const leaderboardEndpoint = workerBase ? `${workerBase.replace(/\/$/, '')}/leade
       return current;
     }
 
-    // ---------- SNAKE ----------
-    const snakeCanvas = root.querySelector('[data-snake-canvas]');
-    const sCtx = snakeCanvas?.getContext('2d');
-    const sScoreEl = root.querySelector('[data-snake-score]');
-    const sBestEl = root.querySelector('[data-snake-best]');
-    const sOverlay = root.querySelector('[data-snake-overlay]');
-    const sOverlayTitle = root.querySelector('[data-snake-overlay-title]');
-    const sOverlaySub = root.querySelector('[data-snake-overlay-sub]');
-    const sStartBtn = root.querySelector('[data-snake-start]');
-    const sPauseBtn = root.querySelector('[data-snake-pause]');
-    const sSaveForm = root.querySelector('[data-save-form="snake"]');
-    const sSaveMsg = root.querySelector('[data-save-msg="snake"]');
+    loadLeaderboard();
 
-    const GRID = 20;
-    const CELL = snakeCanvas ? snakeCanvas.width / GRID : 21;
-    let snake = [];
-    let sDir = { x: 1, y: 0 };
-    let sNextDir = { x: 1, y: 0 };
-    let food = { x: 10, y: 10 };
-    let sScore = 0;
-    let sBest = Number(localStorage.getItem('gorkem-snake-best') || '0');
-    let sRunning = false;
-    let sPaused = false;
-    let sTimer = null;
-    if (sBestEl) sBestEl.textContent = String(sBest);
+    if (game === 'snake') {
+      const canvas = root.querySelector('[data-snake-canvas]');
+      const ctx = canvas?.getContext('2d');
+      if (!canvas || !ctx) return;
 
-    function sColors() {
-      const dark = document.documentElement.getAttribute('data-theme') === 'dark';
-      return {
-        bg: dark ? '#16161d' : '#fffdf7',
-        grid: dark ? 'rgba(255,255,255,0.05)' : 'rgba(24,24,27,0.06)',
-        head: '#facc15',
-        body: '#34d399',
-        border: dark ? '#fafafa' : '#18181b',
-      };
-    }
+      const scoreEl = root.querySelector('[data-snake-score]');
+      const bestEl = root.querySelector('[data-snake-best]');
+      const overlay = root.querySelector('[data-snake-overlay]');
+      const overlayTitle = root.querySelector('[data-snake-overlay-title]');
+      const overlaySub = root.querySelector('[data-snake-overlay-sub]');
+      const startBtn = root.querySelector('[data-snake-start]');
+      const pauseBtn = root.querySelector('[data-snake-pause]');
 
-    function spawnFood() {
-      let pos;
-      do {
-        pos = { x: Math.floor(Math.random() * GRID), y: Math.floor(Math.random() * GRID) };
-      } while (snake.some((s) => s.x === pos.x && s.y === pos.y));
-      food = pos;
-    }
+      const GRID = 20;
+      const CELL = canvas.width / GRID;
+      let snake = [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }];
+      let dir = { x: 1, y: 0 };
+      let nextDir = { x: 1, y: 0 };
+      let food = { x: 14, y: 10 };
+      let score = 0;
+      let best = Number(localStorage.getItem('gorkem-snake-best') || '0');
+      let running = false;
+      let paused = false;
+      let timer = null;
+      if (bestEl) bestEl.textContent = String(best);
 
-    function drawSnake() {
-      if (!sCtx || !snakeCanvas) return;
-      const c = sColors();
-      sCtx.fillStyle = c.bg;
-      sCtx.fillRect(0, 0, snakeCanvas.width, snakeCanvas.height);
-
-      sCtx.strokeStyle = c.grid;
-      sCtx.lineWidth = 1;
-      for (let i = 0; i <= GRID; i++) {
-        sCtx.beginPath();
-        sCtx.moveTo(i * CELL, 0);
-        sCtx.lineTo(i * CELL, snakeCanvas.height);
-        sCtx.stroke();
-        sCtx.beginPath();
-        sCtx.moveTo(0, i * CELL);
-        sCtx.lineTo(snakeCanvas.width, i * CELL);
-        sCtx.stroke();
+      function spawnFood() {
+        let pos;
+        do {
+          pos = { x: Math.floor(Math.random() * GRID), y: Math.floor(Math.random() * GRID) };
+        } while (snake.some((s) => s.x === pos.x && s.y === pos.y));
+        food = pos;
       }
 
-      sCtx.font = `${Math.floor(CELL * 0.85)}px serif`;
-      sCtx.textAlign = 'center';
-      sCtx.textBaseline = 'middle';
-      sCtx.fillText('☕', food.x * CELL + CELL / 2, food.y * CELL + CELL / 2 + 1);
+      function draw() {
+        const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const border = dark ? '#fafafa' : '#18181b';
+        ctx.fillStyle = dark ? '#16161d' : '#fffdf7';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      snake.forEach((seg, idx) => {
-        sCtx.fillStyle = idx === 0 ? c.head : c.body;
-        sCtx.strokeStyle = c.border;
-        sCtx.lineWidth = 1.6;
-        const pad = 2;
-        sCtx.beginPath();
-        sCtx.roundRect(seg.x * CELL + pad, seg.y * CELL + pad, CELL - pad * 2, CELL - pad * 2, 5);
-        sCtx.fill();
-        sCtx.stroke();
-      });
-    }
+        ctx.strokeStyle = dark ? 'rgba(255,255,255,0.05)' : 'rgba(24,24,27,0.06)';
+        ctx.lineWidth = 1;
+        for (let i = 0; i <= GRID; i++) {
+          ctx.beginPath(); ctx.moveTo(i * CELL, 0); ctx.lineTo(i * CELL, canvas.height); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, i * CELL); ctx.lineTo(canvas.width, i * CELL); ctx.stroke();
+        }
 
-    function snakeTick() {
-      if (!sRunning || sPaused) return;
-      sDir = sNextDir;
-      const head = {
-        x: (snake[0].x + sDir.x + GRID) % GRID,
-        y: (snake[0].y + sDir.y + GRID) % GRID,
-      };
-      if (snake.some((seg) => seg.x === head.x && seg.y === head.y)) {
-        sRunning = false;
-        clearInterval(sTimer);
-        if (sPauseBtn) sPauseBtn.setAttribute('disabled', 'true');
-        lastScores.snake = sScore;
-        const rank = getRank(snakeRanks, sScore);
-        if (sOverlayTitle) sOverlayTitle.textContent = `${rank.title} (${sScore})`;
-        if (sOverlaySub) sOverlaySub.textContent = rank.comment;
-        if (sStartBtn) sStartBtn.textContent = `${restartLabel} ↻`;
-        if (sScore > 0 && sSaveForm) sSaveForm.removeAttribute('hidden');
-        sOverlay?.removeAttribute('hidden');
-        return;
+        ctx.font = `${Math.floor(CELL * 0.85)}px serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('☕', food.x * CELL + CELL / 2, food.y * CELL + CELL / 2 + 1);
+
+        snake.forEach((seg, idx) => {
+          ctx.fillStyle = idx === 0 ? '#facc15' : '#34d399';
+          ctx.strokeStyle = border;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.roundRect(seg.x * CELL + 2, seg.y * CELL + 2, CELL - 4, CELL - 4, 5);
+          ctx.fill();
+          ctx.stroke();
+        });
       }
-      snake.unshift(head);
-      if (head.x === food.x && head.y === food.y) {
-        sScore += 10;
-        if (sScoreEl) sScoreEl.textContent = String(sScore);
-        if (sScore > sBest) {
-          sBest = sScore;
-          localStorage.setItem('gorkem-snake-best', String(sBest));
-          if (sBestEl) sBestEl.textContent = String(sBest);
+
+      function tick() {
+        if (!running || paused) return;
+        dir = nextDir;
+        const head = { x: (snake[0].x + dir.x + GRID) % GRID, y: (snake[0].y + dir.y + GRID) % GRID };
+        if (snake.some((seg) => seg.x === head.x && seg.y === head.y)) {
+          running = false;
+          clearInterval(timer);
+          if (pauseBtn) pauseBtn.setAttribute('disabled', 'true');
+          lastScore = score;
+          const rank = getRank(score);
+          if (overlayTitle) overlayTitle.textContent = `${rank.title} (${score})`;
+          if (overlaySub) overlaySub.textContent = rank.comment;
+          if (startBtn) startBtn.textContent = `${restartLabel} ↻`;
+          if (score > 0 && saveForm) saveForm.removeAttribute('hidden');
+          overlay?.removeAttribute('hidden');
+          return;
+        }
+        snake.unshift(head);
+        if (head.x === food.x && head.y === food.y) {
+          score += 10;
+          if (scoreEl) scoreEl.textContent = String(score);
+          if (score > best) {
+            best = score;
+            localStorage.setItem('gorkem-snake-best', String(best));
+            if (bestEl) bestEl.textContent = String(best);
+          }
+          spawnFood();
+        } else {
+          snake.pop();
+        }
+        draw();
+      }
+
+      function start() {
+        snake = [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }];
+        dir = { x: 1, y: 0 };
+        nextDir = { x: 1, y: 0 };
+        score = 0;
+        running = true;
+        paused = false;
+        if (scoreEl) scoreEl.textContent = '0';
+        saveForm?.setAttribute('hidden', '');
+        saveMsgEl?.setAttribute('hidden', '');
+        overlay?.setAttribute('hidden', '');
+        if (pauseBtn) {
+          pauseBtn.removeAttribute('disabled');
+          pauseBtn.textContent = pauseLabel;
         }
         spawnFood();
-      } else {
-        snake.pop();
+        draw();
+        clearInterval(timer);
+        timer = setInterval(tick, 120);
       }
-      drawSnake();
-    }
 
-    function startSnake() {
-      snake = [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }];
-      sDir = { x: 1, y: 0 };
-      sNextDir = { x: 1, y: 0 };
-      sScore = 0;
-      sRunning = true;
-      sPaused = false;
-      if (sScoreEl) sScoreEl.textContent = '0';
-      sSaveForm?.setAttribute('hidden', '');
-      sSaveMsg?.setAttribute('hidden', '');
-      sOverlay?.setAttribute('hidden', '');
-      if (sPauseBtn) {
-        sPauseBtn.removeAttribute('disabled');
-        sPauseBtn.textContent = pauseLabel;
+      function togglePause() {
+        if (!running) return;
+        paused = !paused;
+        if (pauseBtn) pauseBtn.textContent = paused ? resumeLabel : pauseLabel;
       }
-      spawnFood();
-      drawSnake();
-      clearInterval(sTimer);
-      sTimer = setInterval(snakeTick, 120);
-    }
 
-    function pauseSnake(forcePause) {
-      if (!sRunning) return;
-      sPaused = typeof forcePause === 'boolean' ? forcePause : !sPaused;
-      if (sPauseBtn) sPauseBtn.textContent = sPaused ? resumeLabel : pauseLabel;
-    }
+      function setDir(name) {
+        const map = { up: { x: 0, y: -1 }, down: { x: 0, y: 1 }, left: { x: -1, y: 0 }, right: { x: 1, y: 0 } };
+        const next = map[name];
+        if (!next || (next.x === -dir.x && next.y === -dir.y)) return;
+        nextDir = next;
+      }
 
-    sStartBtn?.addEventListener('click', startSnake);
-    sPauseBtn?.addEventListener('click', () => pauseSnake());
+      startBtn?.addEventListener('click', start);
+      pauseBtn?.addEventListener('click', togglePause);
+      root.querySelectorAll('[data-dir]').forEach((btn) => {
+        btn.addEventListener('click', () => setDir(btn.getAttribute('data-dir')));
+      });
+      window.addEventListener('keydown', (e) => {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+        const k = e.key.toLowerCase();
+        const keyMap = { arrowup: 'up', w: 'up', arrowdown: 'down', s: 'down', arrowleft: 'left', a: 'left', arrowright: 'right', d: 'right' };
+        if (keyMap[k]) { e.preventDefault(); setDir(keyMap[k]); }
+        else if (k === ' ' && running) { e.preventDefault(); togglePause(); }
+      });
 
-    function setSnakeDir(name) {
-      const map = { up: { x: 0, y: -1 }, down: { x: 0, y: 1 }, left: { x: -1, y: 0 }, right: { x: 1, y: 0 } };
-      const next = map[name];
-      if (!next) return;
-      if (next.x === -sDir.x && next.y === -sDir.y) return;
-      sNextDir = next;
-    }
+      draw();
+    } else {
+      const canvas = root.querySelector('[data-brk-canvas]');
+      const ctx = canvas?.getContext('2d');
+      if (!canvas || !ctx) return;
 
-    root.querySelectorAll('[data-dir]').forEach((btn) => {
-      btn.addEventListener('click', () => setSnakeDir(btn.getAttribute('data-dir')));
-    });
+      const scoreEl = root.querySelector('[data-brk-score]');
+      const levelEl = root.querySelector('[data-brk-level]');
+      const livesEl = root.querySelector('[data-brk-lives]');
+      const bestEl = root.querySelector('[data-brk-best]');
+      const overlay = root.querySelector('[data-brk-overlay]');
+      const overlayTitle = root.querySelector('[data-brk-overlay-title]');
+      const overlaySub = root.querySelector('[data-brk-overlay-sub]');
+      const startBtn = root.querySelector('[data-brk-start]');
+      const pauseBtn = root.querySelector('[data-brk-pause]');
 
-    // ---------- BREAKOUT ----------
-    const brkCanvas = root.querySelector('[data-brk-canvas]');
-    const bCtx = brkCanvas?.getContext('2d');
-    const bScoreEl = root.querySelector('[data-brk-score]');
-    const bLevelEl = root.querySelector('[data-brk-level]');
-    const bLivesEl = root.querySelector('[data-brk-lives]');
-    const bBestEl = root.querySelector('[data-brk-best]');
-    const bOverlay = root.querySelector('[data-brk-overlay]');
-    const bOverlayTitle = root.querySelector('[data-brk-overlay-title]');
-    const bOverlaySub = root.querySelector('[data-brk-overlay-sub]');
-    const bStartBtn = root.querySelector('[data-brk-start]');
-    const bPauseBtn = root.querySelector('[data-brk-pause]');
-    const bSaveForm = root.querySelector('[data-save-form="breakout"]');
-    const bSaveMsg = root.querySelector('[data-save-msg="breakout"]');
+      const BW = canvas.width;
+      const BH = canvas.height;
+      const ROWS = 5;
+      const COLS = 6;
+      const ROW_COLORS = ['#f472b6', '#a78bfa', '#38bdf8', '#34d399', '#facc15'];
+      const ROW_LABELS = ['DOCKER', 'REDIS', 'MYSQL', 'LARAVEL', 'PHP'];
+      const ROW_POINTS = [50, 40, 30, 20, 10];
 
-    const BW = brkCanvas ? brkCanvas.width : 480;
-    const BH = brkCanvas ? brkCanvas.height : 400;
-    const BRICK_ROWS = 5;
-    const BRICK_COLS = 6;
-    const ROW_COLORS = ['#f472b6', '#a78bfa', '#38bdf8', '#34d399', '#facc15'];
-    const ROW_LABELS = ['DOCKER', 'REDIS', 'MYSQL', 'LARAVEL', 'PHP'];
-    const ROW_POINTS = [50, 40, 30, 20, 10];
+      let bricks = [];
+      let paddle = { w: 92, h: 14, x: (BW - 92) / 2, y: BH - 28 };
+      let ball = { x: BW / 2, y: BH - 46, r: 8, dx: 3.4, dy: -3.4 };
+      let score = 0;
+      let level = 1;
+      let lives = 3;
+      let best = Number(localStorage.getItem('gorkem-breakout-best') || '0');
+      let running = false;
+      let paused = false;
+      let raf = null;
+      const keys = { left: false, right: false };
+      if (bestEl) bestEl.textContent = String(best);
 
-    let bricks = [];
-    let paddle = { w: 92, h: 14, x: (BW - 92) / 2, y: BH - 28 };
-    let ball = { x: BW / 2, y: BH - 46, r: 8, dx: 3.4, dy: -3.4 };
-    let bScore = 0;
-    let bLevel = 1;
-    let bLives = 3;
-    let bBest = Number(localStorage.getItem('gorkem-breakout-best') || '0');
-    let bRunning = false;
-    let bPaused = false;
-    let bRaf = null;
-    const bKeys = { left: false, right: false };
-    if (bBestEl) bBestEl.textContent = String(bBest);
-
-    function buildBricks() {
-      bricks = [];
-      const padX = 18;
-      const gap = 8;
-      const topY = 44;
-      const brickW = (BW - padX * 2 - gap * (BRICK_COLS - 1)) / BRICK_COLS;
-      const brickH = 24;
-      for (let r = 0; r < BRICK_ROWS; r++) {
-        for (let c = 0; c < BRICK_COLS; c++) {
-          bricks.push({
-            x: padX + c * (brickW + gap),
-            y: topY + r * (brickH + gap),
-            w: brickW,
-            h: brickH,
-            color: ROW_COLORS[r],
-            label: ROW_LABELS[r],
-            pts: ROW_POINTS[r],
-            alive: true,
-          });
+      function buildBricks() {
+        bricks = [];
+        const padX = 18;
+        const gap = 8;
+        const topY = 44;
+        const brickW = (BW - padX * 2 - gap * (COLS - 1)) / COLS;
+        const brickH = 24;
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            bricks.push({
+              x: padX + c * (brickW + gap),
+              y: topY + r * (brickH + gap),
+              w: brickW,
+              h: brickH,
+              color: ROW_COLORS[r],
+              label: ROW_LABELS[r],
+              pts: ROW_POINTS[r],
+              alive: true,
+            });
+          }
         }
       }
-    }
 
-    function resetBall() {
-      const speed = Math.min(3.4 + (bLevel - 1) * 0.45, 6.2);
-      const angle = (Math.random() * 0.8 - 0.4);
-      ball.x = paddle.x + paddle.w / 2;
-      ball.y = paddle.y - ball.r - 4;
-      ball.dx = speed * Math.sin(angle) || speed * 0.7;
-      ball.dy = -speed * Math.cos(angle);
-    }
-
-    function drawBreakout() {
-      if (!bCtx || !brkCanvas) return;
-      const dark = document.documentElement.getAttribute('data-theme') === 'dark';
-      const border = dark ? '#fafafa' : '#18181b';
-
-      bCtx.fillStyle = dark ? '#16161d' : '#fffdf7';
-      bCtx.fillRect(0, 0, BW, BH);
-
-      // Bricks
-      bCtx.font = 'bold 10px ui-monospace, monospace';
-      bCtx.textAlign = 'center';
-      bCtx.textBaseline = 'middle';
-      for (const b of bricks) {
-        if (!b.alive) continue;
-        bCtx.fillStyle = b.color;
-        bCtx.strokeStyle = border;
-        bCtx.lineWidth = 2;
-        bCtx.beginPath();
-        bCtx.roundRect(b.x, b.y, b.w, b.h, 6);
-        bCtx.fill();
-        bCtx.stroke();
-
-        bCtx.fillStyle = '#18181b';
-        bCtx.fillText(b.label, b.x + b.w / 2, b.y + b.h / 2 + 0.5);
+      function resetBall() {
+        const speed = Math.min(3.4 + (level - 1) * 0.45, 6.2);
+        const angle = Math.random() * 0.8 - 0.4;
+        ball.x = paddle.x + paddle.w / 2;
+        ball.y = paddle.y - ball.r - 4;
+        ball.dx = speed * Math.sin(angle) || speed * 0.7;
+        ball.dy = -speed * Math.cos(angle);
       }
 
-      // Paddle
-      bCtx.fillStyle = '#facc15';
-      bCtx.strokeStyle = border;
-      bCtx.lineWidth = 2.2;
-      bCtx.beginPath();
-      bCtx.roundRect(paddle.x, paddle.y, paddle.w, paddle.h, 8);
-      bCtx.fill();
-      bCtx.stroke();
+      function draw() {
+        const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const border = dark ? '#fafafa' : '#18181b';
+        ctx.fillStyle = dark ? '#16161d' : '#fffdf7';
+        ctx.fillRect(0, 0, BW, BH);
 
-      // Ball
-      bCtx.fillStyle = '#f472b6';
-      bCtx.beginPath();
-      bCtx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
-      bCtx.fill();
-      bCtx.stroke();
-    }
-
-    function updateBreakoutHud() {
-      if (bScoreEl) bScoreEl.textContent = String(bScore);
-      if (bLevelEl) bLevelEl.textContent = String(bLevel);
-      if (bLivesEl) bLivesEl.textContent = '❤️'.repeat(Math.max(0, bLives)) || '💔';
-      if (bScore > bBest) {
-        bBest = bScore;
-        localStorage.setItem('gorkem-breakout-best', String(bBest));
-        if (bBestEl) bBestEl.textContent = String(bBest);
-      }
-    }
-
-    function endBreakout() {
-      bRunning = false;
-      cancelAnimationFrame(bRaf);
-      if (bPauseBtn) bPauseBtn.setAttribute('disabled', 'true');
-      lastScores.breakout = bScore;
-      const rank = getRank(breakoutRanks, bScore);
-      if (bOverlayTitle) bOverlayTitle.textContent = `${rank.title} (${bScore})`;
-      if (bOverlaySub) bOverlaySub.textContent = rank.comment;
-      if (bStartBtn) bStartBtn.textContent = `${restartLabel} ↻`;
-      if (bScore > 0 && bSaveForm) bSaveForm.removeAttribute('hidden');
-      bOverlay?.removeAttribute('hidden');
-    }
-
-    function breakoutLoop() {
-      if (!bRunning) return;
-      if (!bPaused) {
-        if (bKeys.left) paddle.x = Math.max(8, paddle.x - 6.5);
-        if (bKeys.right) paddle.x = Math.min(BW - paddle.w - 8, paddle.x + 6.5);
-
-        ball.x += ball.dx;
-        ball.y += ball.dy;
-
-        // Walls
-        if (ball.x - ball.r <= 0) {
-          ball.x = ball.r;
-          ball.dx = Math.abs(ball.dx);
-        } else if (ball.x + ball.r >= BW) {
-          ball.x = BW - ball.r;
-          ball.dx = -Math.abs(ball.dx);
-        }
-        if (ball.y - ball.r <= 0) {
-          ball.y = ball.r;
-          ball.dy = Math.abs(ball.dy);
-        }
-
-        // Paddle collision
-        if (
-          ball.dy > 0 &&
-          ball.y + ball.r >= paddle.y &&
-          ball.y - ball.r <= paddle.y + paddle.h &&
-          ball.x >= paddle.x - 4 &&
-          ball.x <= paddle.x + paddle.w + 4
-        ) {
-          const hit = (ball.x - (paddle.x + paddle.w / 2)) / (paddle.w / 2);
-          const speed = Math.hypot(ball.dx, ball.dy);
-          const maxAngle = Math.PI / 3;
-          const angle = hit * maxAngle;
-          ball.dx = speed * Math.sin(angle);
-          ball.dy = -Math.abs(speed * Math.cos(angle));
-          ball.y = paddle.y - ball.r;
-        }
-
-        // Brick collisions
+        ctx.font = 'bold 10px ui-monospace, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
         for (const b of bricks) {
           if (!b.alive) continue;
-          if (
-            ball.x + ball.r > b.x &&
-            ball.x - ball.r < b.x + b.w &&
-            ball.y + ball.r > b.y &&
-            ball.y - ball.r < b.y + b.h
-          ) {
-            b.alive = false;
-            bScore += b.pts;
-            updateBreakoutHud();
-            const overlapX = Math.min(ball.x + ball.r - b.x, b.x + b.w - (ball.x - ball.r));
-            const overlapY = Math.min(ball.y + ball.r - b.y, b.y + b.h - (ball.y - ball.r));
-            if (overlapX < overlapY) ball.dx = -ball.dx;
-            else ball.dy = -ball.dy;
-            break;
+          ctx.fillStyle = b.color;
+          ctx.strokeStyle = border;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(b.x, b.y, b.w, b.h, 6);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#18181b';
+          ctx.fillText(b.label, b.x + b.w / 2, b.y + b.h / 2 + 0.5);
+        }
+
+        ctx.fillStyle = '#facc15';
+        ctx.strokeStyle = border;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.roundRect(paddle.x, paddle.y, paddle.w, paddle.h, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#f472b6';
+        ctx.beginPath();
+        ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      function updateHud() {
+        if (scoreEl) scoreEl.textContent = String(score);
+        if (levelEl) levelEl.textContent = String(level);
+        if (livesEl) livesEl.textContent = '❤️'.repeat(Math.max(0, lives)) || '💔';
+        if (score > best) {
+          best = score;
+          localStorage.setItem('gorkem-breakout-best', String(best));
+          if (bestEl) bestEl.textContent = String(best);
+        }
+      }
+
+      function endGame() {
+        running = false;
+        cancelAnimationFrame(raf);
+        if (pauseBtn) pauseBtn.setAttribute('disabled', 'true');
+        lastScore = score;
+        const rank = getRank(score);
+        if (overlayTitle) overlayTitle.textContent = `${rank.title} (${score})`;
+        if (overlaySub) overlaySub.textContent = rank.comment;
+        if (startBtn) startBtn.textContent = `${restartLabel} ↻`;
+        if (score > 0 && saveForm) saveForm.removeAttribute('hidden');
+        overlay?.removeAttribute('hidden');
+      }
+
+      function loop() {
+        if (!running) return;
+        if (!paused) {
+          if (keys.left) paddle.x = Math.max(8, paddle.x - 6.5);
+          if (keys.right) paddle.x = Math.min(BW - paddle.w - 8, paddle.x + 6.5);
+
+          ball.x += ball.dx;
+          ball.y += ball.dy;
+
+          if (ball.x - ball.r <= 0) { ball.x = ball.r; ball.dx = Math.abs(ball.dx); }
+          else if (ball.x + ball.r >= BW) { ball.x = BW - ball.r; ball.dx = -Math.abs(ball.dx); }
+          if (ball.y - ball.r <= 0) { ball.y = ball.r; ball.dy = Math.abs(ball.dy); }
+
+          if (ball.dy > 0 && ball.y + ball.r >= paddle.y && ball.y - ball.r <= paddle.y + paddle.h && ball.x >= paddle.x - 4 && ball.x <= paddle.x + paddle.w + 4) {
+            const hit = (ball.x - (paddle.x + paddle.w / 2)) / (paddle.w / 2);
+            const speed = Math.hypot(ball.dx, ball.dy);
+            const angle = hit * (Math.PI / 3);
+            ball.dx = speed * Math.sin(angle);
+            ball.dy = -Math.abs(speed * Math.cos(angle));
+            ball.y = paddle.y - ball.r;
+          }
+
+          for (const b of bricks) {
+            if (!b.alive) continue;
+            if (ball.x + ball.r > b.x && ball.x - ball.r < b.x + b.w && ball.y + ball.r > b.y && ball.y - ball.r < b.y + b.h) {
+              b.alive = false;
+              score += b.pts;
+              updateHud();
+              const overlapX = Math.min(ball.x + ball.r - b.x, b.x + b.w - (ball.x - ball.r));
+              const overlapY = Math.min(ball.y + ball.r - b.y, b.y + b.h - (ball.y - ball.r));
+              if (overlapX < overlapY) ball.dx = -ball.dx;
+              else ball.dy = -ball.dy;
+              break;
+            }
+          }
+
+          if (bricks.every((b) => !b.alive)) {
+            level += 1;
+            score += 100;
+            updateHud();
+            buildBricks();
+            resetBall();
+          }
+
+          if (ball.y - ball.r > BH) {
+            lives -= 1;
+            updateHud();
+            if (lives <= 0) {
+              draw();
+              endGame();
+              return;
+            }
+            resetBall();
           }
         }
-
-        // Level clear
-        if (bricks.every((b) => !b.alive)) {
-          bLevel += 1;
-          bScore += 100;
-          updateBreakoutHud();
-          buildBricks();
-          resetBall();
-        }
-
-        // Bottom miss
-        if (ball.y - ball.r > BH) {
-          bLives -= 1;
-          updateBreakoutHud();
-          if (bLives <= 0) {
-            drawBreakout();
-            endBreakout();
-            return;
-          }
-          resetBall();
-        }
+        draw();
+        raf = requestAnimationFrame(loop);
       }
 
-      drawBreakout();
-      bRaf = requestAnimationFrame(breakoutLoop);
-    }
-
-    function startBreakout() {
-      bScore = 0;
-      bLevel = 1;
-      bLives = 3;
-      paddle.x = (BW - paddle.w) / 2;
-      buildBricks();
-      resetBall();
-      updateBreakoutHud();
-      bRunning = true;
-      bPaused = false;
-      bSaveForm?.setAttribute('hidden', '');
-      bSaveMsg?.setAttribute('hidden', '');
-      bOverlay?.setAttribute('hidden', '');
-      if (bPauseBtn) {
-        bPauseBtn.removeAttribute('disabled');
-        bPauseBtn.textContent = pauseLabel;
+      function start() {
+        score = 0;
+        level = 1;
+        lives = 3;
+        paddle.x = (BW - paddle.w) / 2;
+        buildBricks();
+        resetBall();
+        updateHud();
+        running = true;
+        paused = false;
+        saveForm?.setAttribute('hidden', '');
+        saveMsgEl?.setAttribute('hidden', '');
+        overlay?.setAttribute('hidden', '');
+        if (pauseBtn) {
+          pauseBtn.removeAttribute('disabled');
+          pauseBtn.textContent = pauseLabel;
+        }
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(loop);
       }
-      cancelAnimationFrame(bRaf);
-      bRaf = requestAnimationFrame(breakoutLoop);
-    }
 
-    function pauseBreakout(forcePause) {
-      if (!bRunning) return;
-      bPaused = typeof forcePause === 'boolean' ? forcePause : !bPaused;
-      if (bPauseBtn) bPauseBtn.textContent = bPaused ? resumeLabel : pauseLabel;
-    }
-
-    bStartBtn?.addEventListener('click', startBreakout);
-    bPauseBtn?.addEventListener('click', () => pauseBreakout());
-
-    function movePaddleToClientX(clientX) {
-      if (!brkCanvas) return;
-      const rect = brkCanvas.getBoundingClientRect();
-      const relX = ((clientX - rect.left) / rect.width) * BW;
-      paddle.x = Math.max(8, Math.min(BW - paddle.w - 8, relX - paddle.w / 2));
-    }
-
-    brkCanvas?.addEventListener('mousemove', (e) => {
-      if (activeGame === 'breakout' && bRunning && !bPaused) movePaddleToClientX(e.clientX);
-    });
-    brkCanvas?.addEventListener(
-      'touchmove',
-      (e) => {
-        if (activeGame === 'breakout' && bRunning && !bPaused && e.touches[0]) {
-          e.preventDefault();
-          movePaddleToClientX(e.touches[0].clientX);
-        }
-      },
-      { passive: false }
-    );
-
-    // ---------- KEYBOARD CONTROLS ----------
-    window.addEventListener('keydown', (e) => {
-      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
-      const k = e.key.toLowerCase();
-
-      if (activeGame === 'snake') {
-        const keyMap = {
-          arrowup: 'up', w: 'up',
-          arrowdown: 'down', s: 'down',
-          arrowleft: 'left', a: 'left',
-          arrowright: 'right', d: 'right',
-        };
-        if (keyMap[k]) {
-          e.preventDefault();
-          setSnakeDir(keyMap[k]);
-        } else if (k === ' ' && sRunning) {
-          e.preventDefault();
-          pauseSnake();
-        }
-      } else if (activeGame === 'breakout') {
-        if (k === 'arrowleft' || k === 'a') {
-          e.preventDefault();
-          bKeys.left = true;
-        } else if (k === 'arrowright' || k === 'd') {
-          e.preventDefault();
-          bKeys.right = true;
-        } else if (k === ' ' && bRunning) {
-          e.preventDefault();
-          pauseBreakout();
-        }
+      function togglePause() {
+        if (!running) return;
+        paused = !paused;
+        if (pauseBtn) pauseBtn.textContent = paused ? resumeLabel : pauseLabel;
       }
-    });
 
-    window.addEventListener('keyup', (e) => {
-      const k = e.key.toLowerCase();
-      if (k === 'arrowleft' || k === 'a') bKeys.left = false;
-      if (k === 'arrowright' || k === 'd') bKeys.right = false;
-    });
+      function movePaddle(clientX) {
+        const rect = canvas.getBoundingClientRect();
+        const relX = ((clientX - rect.left) / rect.width) * BW;
+        paddle.x = Math.max(8, Math.min(BW - paddle.w - 8, relX - paddle.w / 2));
+      }
 
-    // ---------- GAME SWITCHER ----------
-    tabs.forEach((tab) => {
-      tab.addEventListener('click', () => {
-        const nextGame = tab.getAttribute('data-game-tab');
-        if (!nextGame || nextGame === activeGame) return;
+      startBtn?.addEventListener('click', start);
+      pauseBtn?.addEventListener('click', togglePause);
+      canvas.addEventListener('mousemove', (e) => { if (running && !paused) movePaddle(e.clientX); });
+      canvas.addEventListener('touchmove', (e) => {
+        if (running && !paused && e.touches[0]) { e.preventDefault(); movePaddle(e.touches[0].clientX); }
+      }, { passive: false });
 
-        // Pause outgoing game
-        if (activeGame === 'snake') pauseSnake(true);
-        if (activeGame === 'breakout') pauseBreakout(true);
-
-        activeGame = nextGame;
-        tabs.forEach((tEl) => {
-          const isMatch = tEl.getAttribute('data-game-tab') === activeGame;
-          tEl.classList.toggle('is-active', isMatch);
-          tEl.setAttribute('aria-selected', isMatch ? 'true' : 'false');
-        });
-        panels.forEach((pEl) => {
-          if (pEl.getAttribute('data-game-panel') === activeGame) pEl.removeAttribute('hidden');
-          else pEl.setAttribute('hidden', '');
-        });
-
-        const nameEl = tab.querySelector('.game-tab-name');
-        if (lbGameName && nameEl) lbGameName.textContent = nameEl.textContent || activeGame;
-        loadLeaderboard(activeGame);
+      window.addEventListener('keydown', (e) => {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+        const k = e.key.toLowerCase();
+        if (k === 'arrowleft' || k === 'a') { e.preventDefault(); keys.left = true; }
+        else if (k === 'arrowright' || k === 'd') { e.preventDefault(); keys.right = true; }
+        else if (k === ' ' && running) { e.preventDefault(); togglePause(); }
       });
-    });
+      window.addEventListener('keyup', (e) => {
+        const k = e.key.toLowerCase();
+        if (k === 'arrowleft' || k === 'a') keys.left = false;
+        if (k === 'arrowright' || k === 'd') keys.right = false;
+      });
 
-    // Initial render
-    snake = [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }];
-    drawSnake();
-    buildBricks();
-    drawBreakout();
-    loadLeaderboard('snake');
+      buildBricks();
+      draw();
+    }
   })();
 </script>
 
 <style>
-  .game-picker {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 1rem;
-    margin-top: 1.75rem;
+  .game-topbar {
+    margin-bottom: 1.25rem;
   }
 
-  .game-tab {
-    text-align: left;
-    padding: 1.1rem 1.25rem;
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-  }
-
-  .game-tab.is-active {
-    background: var(--accent-yellow);
-    color: #18181b;
-  }
-
-  .game-tab.is-active .game-tab-desc {
-    color: #27272a;
-  }
-
-  .game-tab-head {
-    display: flex;
-    align-items: center;
-    gap: 0.55rem;
-  }
-
-  .game-tab-icon {
-    font-size: 1.4rem;
-    line-height: 1;
-  }
-
-  .game-tab-name {
-    font-size: 1.15rem;
-    font-weight: 900;
-    letter-spacing: -0.01em;
-  }
-
-  .game-tab-desc {
-    margin: 0;
-    font-size: 0.9rem;
-    color: var(--text-muted);
-    line-height: 1.4;
+  .back-btn {
+    padding: 0.5rem 1.05rem;
+    font-size: 0.88rem;
   }
 
   .game-layout {
     display: grid;
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
     gap: 1.5rem;
-    margin-top: 1.5rem;
+    margin-top: 1.75rem;
     align-items: start;
   }
 
   .game-card {
     padding: 1.4rem;
-  }
-
-  .game-card[hidden] {
-    display: none;
   }
 
   .hud {

@@ -311,6 +311,8 @@ export const tr = {
     title: 'Oyun Alanı',
     subtitle:
       'Oyununu seç, reflekslerini göster ve her oyunun kendi skor tablosunda zirveye adını yazdır!',
+    backToGames: 'Oyunlara Dön',
+    playNow: 'Oyna',
     games: [
       {
         id: 'snake',

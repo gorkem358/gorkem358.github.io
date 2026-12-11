@@ -1,14 +1,10 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import GameView from '../components/GameView.astro';
-import { getCanonicalUrl, getDictionary } from '../i18n/utils';
+import GamesHubView from '../components/GamesHubView.astro';
+import { getDictionary, getLocalizedPath } from '../i18n/utils';
 
 const locale = 'tr';
 const t = getDictionary(locale);
-const breadcrumbs = [
-  { name: t.breadcrumbs.home, url: getCanonicalUrl('home', locale) },
-  { name: t.nav.game, url: getCanonicalUrl('game', locale) },
-];
 ---
 
 <BaseLayout
@@ -16,7 +12,10 @@ const breadcrumbs = [
   route="game"
   title={t.meta.gameTitle}
   description={t.meta.gameDescription}
-  breadcrumbs={breadcrumbs}
+  breadcrumbs={[
+    { name: t.breadcrumbs.home, url: getLocalizedPath('home', locale) },
+    { name: t.nav.game, url: getLocalizedPath('game', locale) },
+  ]}
 >
-  <GameView locale={locale} />
+  <GamesHubView locale={locale} />
 </BaseLayout>

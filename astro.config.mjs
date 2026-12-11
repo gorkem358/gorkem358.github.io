@@ -9,6 +9,8 @@ const LOCALIZED_GROUPS = [
   { tr: `${SITE_URL}/projeler/`, en: `${SITE_URL}/en/projects/` },
   { tr: `${SITE_URL}/blog/`, en: `${SITE_URL}/en/blog/` },
   { tr: `${SITE_URL}/kendini-kanitla/`, en: `${SITE_URL}/en/prove-yourself/` },
+  { tr: `${SITE_URL}/kendini-kanitla/snake/`, en: `${SITE_URL}/en/prove-yourself/snake/` },
+  { tr: `${SITE_URL}/kendini-kanitla/breakout/`, en: `${SITE_URL}/en/prove-yourself/breakout/` },
   { tr: `${SITE_URL}/iletisim/`, en: `${SITE_URL}/en/contact/` },
 ];
 

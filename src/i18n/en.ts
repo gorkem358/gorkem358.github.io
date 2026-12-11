@@ -312,6 +312,8 @@ export const en = {
     title: 'Arcade Arena',
     subtitle:
       'Pick your game, show off your reflexes, and claim the top spot on each game’s own leaderboard!',
+    backToGames: 'Back to Games',
+    playNow: 'Play',
     games: [
       {
         id: 'snake',

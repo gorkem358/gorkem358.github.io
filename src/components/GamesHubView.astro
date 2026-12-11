@@ -1,0 +1,123 @@
+---
+import type { Locale, RouteKey } from '../i18n/config';
+import { getDictionary, getLocalizedPath } from '../i18n/utils';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getDictionary(locale);
+
+const routeMap: Record<string, RouteKey> = {
+  snake: 'gameSnake',
+  breakout: 'gameBreakout',
+};
+
+const accentMap: Record<string, string> = {
+  snake: 'mint',
+  breakout: 'pink',
+};
+---
+
+<section class="section">
+  <div class="container">
+    <span class="eyebrow">{t.game.eyebrow}</span>
+    <h1 class="page-title">{t.game.title}</h1>
+    <p class="page-subtitle">{t.game.subtitle}</p>
+
+    <div class="games-hub">
+      {
+        t.game.games.map((g) => (
+          <a
+            href={getLocalizedPath(routeMap[g.id] ?? 'game', locale)}
+            class="play-card game-box"
+          >
+            <span class:list={['game-logo', `game-logo--${accentMap[g.id] ?? 'yellow'}`]} aria-hidden="true">
+              {g.icon}
+            </span>
+            <h2 class="game-box-title">{g.name}</h2>
+            <p class="game-box-desc">{g.desc}</p>
+            <span class="btn btn--primary game-box-cta">{t.game.playNow} →</span>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .games-hub {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 360px));
+    gap: 1.5rem;
+    margin-top: 2.25rem;
+  }
+
+  .game-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 1rem;
+    padding: 2.25rem 1.75rem;
+    min-height: 320px;
+  }
+
+  .game-logo {
+    display: inline-grid;
+    place-items: center;
+    width: 84px;
+    height: 84px;
+    font-size: 2.8rem;
+    border: 3px solid var(--border);
+    border-radius: 22px;
+    box-shadow: 5px 5px 0 var(--shadow-color);
+    transition: transform 0.25s var(--ease-spring);
+  }
+
+  .game-box:hover .game-logo {
+    transform: rotate(-6deg) scale(1.08);
+  }
+
+  .game-logo--mint {
+    background: var(--accent-mint);
+  }
+
+  .game-logo--pink {
+    background: var(--accent-pink);
+  }
+
+  .game-logo--yellow {
+    background: var(--accent-yellow);
+  }
+
+  .game-box-title {
+    margin: 0;
+    font-size: 1.55rem;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+  }
+
+  .game-box-desc {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.96rem;
+    max-width: 28ch;
+    line-height: 1.5;
+  }
+
+  .game-box-cta {
+    margin-top: 0.35rem;
+  }
+
+  @media (max-width: 720px) {
+    .games-hub {
+      grid-template-columns: 1fr;
+    }
+    .game-box {
+      min-height: 260px;
+    }
+  }
+</style>

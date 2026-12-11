@@ -31,7 +31,15 @@ export const LOCALE_META: Record<Locale, LocaleMeta> = {
   },
 };
 
-export type RouteKey = 'home' | 'about' | 'projects' | 'blog' | 'game' | 'contact';
+export type RouteKey =
+  | 'home'
+  | 'about'
+  | 'projects'
+  | 'blog'
+  | 'game'
+  | 'gameSnake'
+  | 'gameBreakout'
+  | 'contact';
 
 export const ROUTE_PATHS: Record<RouteKey, Record<Locale, string>> = {
   home: {
@@ -53,6 +61,14 @@ export const ROUTE_PATHS: Record<RouteKey, Record<Locale, string>> = {
   game: {
     tr: '/kendini-kanitla/',
     en: '/en/prove-yourself/',
+  },
+  gameSnake: {
+    tr: '/kendini-kanitla/snake/',
+    en: '/en/prove-yourself/snake/',
+  },
+  gameBreakout: {
+    tr: '/kendini-kanitla/breakout/',
+    en: '/en/prove-yourself/breakout/',
   },
   contact: {
     tr: '/iletisim/',

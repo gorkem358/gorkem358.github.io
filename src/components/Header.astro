@@ -21,6 +21,9 @@ const navItems: { key: RouteKey; label: string; href: string }[] = [
   { key: 'blog', label: t.nav.blog, href: getLocalizedPath('blog', locale) },
   { key: 'contact', label: t.nav.contact, href: getLocalizedPath('contact', locale) },
 ];
+const isNavActive = (key: RouteKey) =>
+  currentRoute === key ||
+  (key === 'game' && (currentRoute === 'gameSnake' || currentRoute === 'gameBreakout'));
 ---
 
 <header class="site-header">
@@ -35,8 +38,8 @@ const navItems: { key: RouteKey; label: string; href: string }[] = [
         navItems.map((item) => (
           <a
             href={item.href}
-            class:list={['nav-link', { 'is-active': currentRoute === item.key }]}
-            aria-current={currentRoute === item.key ? 'page' : undefined}
+            class:list={['nav-link', { 'is-active': isNavActive(item.key) }]}
+            aria-current={isNavActive(item.key) ? 'page' : undefined}
           >
             {item.label}
           </a>

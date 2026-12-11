@@ -469,7 +469,7 @@ const backHref = getLocalizedPath('game', locale);
         ['REACT', 'VUE', 'NEXT', 'ASTRO', 'NODE', 'PHP', 'LARAVEL', 'RAILS', 'REST', 'TS', 'VITE', 'TAILWIND'],
         ['MYSQL', 'PGSQL', 'REDIS', 'MONGO', 'GRAPHQL', 'OAUTH', 'JWT', 'NGINX', 'GRPC', 'ELASTIC', 'CACHE', 'S3'],
         ['DOCKER', 'K8S', 'CI/CD', 'AWS', 'TERRAFORM', 'ANSIBLE', 'HELM', 'LINUX', 'KAFKA', 'RABBITMQ', 'GRAFANA', 'CDN'],
-        ['RUST', 'GO', 'WASM', 'EBPF', 'RAFT', 'SHARDING', 'CQRS', 'LLVM', 'C++', 'KERNEL', 'ASM', '0-DAY'],
+        ['RUST', 'GO', 'ELIXIR', 'KOTLIN', 'SWIFT', 'PYTHON', 'JAVA', 'C#', 'CLOUDFLARE', 'VERCEL', 'SUPABASE', 'FIREBASE'],
       ];
 
       let bricks = [];
@@ -904,7 +904,7 @@ const backHref = getLocalizedPath('game', locale);
 
   .lb-row {
     display: grid;
-    grid-template-columns: 36px 1fr auto;
+    grid-template-columns: 44px 1fr 76px;
     align-items: center;
     gap: 0.5rem;
     padding: 0.65rem 0.85rem;
@@ -914,9 +914,22 @@ const backHref = getLocalizedPath('game', locale);
     font-weight: 700;
   }
 
+  .lb-rank {
+    text-align: center;
+  }
+
+  .lb-name {
+    text-align: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   .lb-score {
     font-family: var(--font-mono);
     font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
   }
 
   .lb-empty {

@@ -303,7 +303,7 @@ export const tr = {
     title: 'Yazılarım & Notlar',
     subtitle: 'Kod yazarken kafama takılanlar, teknoloji notları ve arada bir sektör üzerine düşünceler.',
     readOnMedium: 'Medium’da Oku',
-    profileCta: 'Tüm Yazılar (Medium)',
+    profileCta: 'Tüm Yazılarım',
     emptyTitle: 'Yazılar yüklenemedi ama Medium profilim burada!',
     emptyDesc: 'Tüm yazılarıma doğrudan Medium profilimden ulaşabilirsin.',
   },

@@ -12,6 +12,9 @@ export const en = {
     projectsTitle: 'Projects — Arslan Görkem Şimşek',
     projectsDescription:
       'Web platforms including ATK Filo, backend architectures, and open-source tools I have built.',
+    blogTitle: 'Blog — Arslan Görkem Şimşek',
+    blogDescription:
+      'My Medium articles on software engineering, AI, and backend development.',
     gameTitle: 'Prove Yourself — Snake | Arslan Görkem Şimşek',
     gameDescription:
       'Play Snake with Arrow keys or WASD, collect coffee, and claim your spot on the global visitor leaderboard!',
@@ -25,6 +28,7 @@ export const en = {
     home: 'Home',
     about: 'About',
     projects: 'Projects',
+    blog: 'Blog',
     game: 'Prove Yourself',
     contact: 'Contact',
     menuLabel: 'Toggle menu',
@@ -292,6 +296,15 @@ export const en = {
     title: 'Oops! This page went out for coffee.',
     subtitle: 'I couldn’t find that URL, but there’s still plenty of fun stuff back on the home page.',
     backHome: 'Back to Home',
+  },
+  blog: {
+    eyebrow: 'BLOG',
+    title: 'Articles & Notes',
+    subtitle: 'Thoughts that cross my mind while coding, tech notes, and occasional takes on the industry.',
+    readOnMedium: 'Read on Medium',
+    profileCta: 'All Stories on Medium',
+    emptyTitle: 'Couldn’t load posts right now, but my Medium profile is live!',
+    emptyDesc: 'You can browse all my articles directly on Medium.',
   },
   game: {
     eyebrow: 'PROVE YOURSELF',

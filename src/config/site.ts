@@ -9,9 +9,10 @@ export const SITE = {
   social: {
     github: 'https://github.com/gorkem358',
     linkedin: 'https://www.linkedin.com/in/arslangorkemsimsek',
+    medium: 'https://medium.com/@arslangorkemsimsek',
   },
   seo: {
-    ogImage: '/og-default.svg',
+    ogImage: '/og-default.png',
     googleSiteVerification: '',
   },
   analytics: {

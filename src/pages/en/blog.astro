@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BlogView from '../../components/BlogView.astro';
+import { getCanonicalUrl, getDictionary } from '../../i18n/utils';
+
+const locale = 'en';
+const t = getDictionary(locale);
+const breadcrumbs = [
+  { name: t.breadcrumbs.home, url: getCanonicalUrl('home', locale) },
+  { name: t.nav.blog, url: getCanonicalUrl('blog', locale) },
+];
+---
+
+<BaseLayout
+  locale={locale}
+  route="blog"
+  title={t.meta.blogTitle}
+  description={t.meta.blogDescription}
+  breadcrumbs={breadcrumbs}
+>
+  <BlogView locale={locale} />
+</BaseLayout>

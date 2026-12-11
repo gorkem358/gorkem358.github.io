@@ -12,6 +12,9 @@ export const tr = {
     projectsTitle: 'Projeler — Arslan Görkem Şimşek',
     projectsDescription:
       'ATK Filo dahil geliştirdiğim web platformları, backend mimarileri ve açık kaynak araçlar.',
+    blogTitle: 'Blog — Arslan Görkem Şimşek',
+    blogDescription:
+      'Yazılım geliştirme, yapay zekâ ve backend deneyimlerim üzerine Medium yazılarım.',
     gameTitle: 'Kendini Kanıtla — Snake | Arslan Görkem Şimşek',
     gameDescription:
       'Ok tuşları veya WASD ile Snake oyna, kahveleri topla ve tüm ziyaretçiler arasındaki global skor tablosuna adını yazdır!',
@@ -25,6 +28,7 @@ export const tr = {
     home: 'Ana Sayfa',
     about: 'Hakkımda',
     projects: 'Projeler',
+    blog: 'Blog',
     game: 'Kendini Kanıtla',
     contact: 'İletişim',
     menuLabel: 'Menüyü aç',
@@ -292,6 +296,15 @@ export const tr = {
     title: 'Ups! Bu sayfa kahve almaya çıkmış.',
     subtitle: 'Aradığın bağlantıyı bulamadım ama ana sayfada hâlâ çok güzel şeyler var.',
     backHome: 'Ana Sayfaya Dön',
+  },
+  blog: {
+    eyebrow: 'BLOG',
+    title: 'Yazılarım & Notlar',
+    subtitle: 'Kod yazarken kafama takılanlar, teknoloji notları ve arada bir sektör üzerine düşünceler.',
+    readOnMedium: 'Medium’da Oku',
+    profileCta: 'Tüm Yazılar (Medium)',
+    emptyTitle: 'Yazılar yüklenemedi ama Medium profilim burada!',
+    emptyDesc: 'Tüm yazılarıma doğrudan Medium profilimden ulaşabilirsin.',
   },
   game: {
     eyebrow: 'KENDİNİ KANITLA',

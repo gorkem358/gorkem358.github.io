@@ -1,0 +1,212 @@
+---
+import { SITE } from '../config/site';
+import type { Locale } from '../i18n/config';
+import { getDictionary } from '../i18n/utils';
+import { getMediumPosts } from '../lib/medium';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getDictionary(locale);
+const posts = await getMediumPosts(9);
+
+function formatDate(raw: string): string {
+  const date = new Date(raw);
+  if (Number.isNaN(date.getTime())) return '';
+  return new Intl.DateTimeFormat(locale === 'tr' ? 'tr-TR' : 'en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  }).format(date);
+}
+---
+
+<section class="section">
+  <div class="container">
+    <span class="eyebrow">{t.blog.eyebrow}</span>
+    <div class="blog-head">
+      <div>
+        <h1 class="page-title">{t.blog.title}</h1>
+        <p class="page-subtitle">{t.blog.subtitle}</p>
+      </div>
+      <a
+        href={SITE.social.medium}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn btn--primary"
+      >
+        {t.blog.profileCta} ↗
+      </a>
+    </div>
+
+    {
+      posts.length > 0 ? (
+        <div class="posts-grid">
+          {posts.map((post) => (
+            <article class="play-card post-card reveal">
+              {post.thumbnail && (
+                <a
+                  href={post.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="post-thumb-wrap"
+                >
+                  <img
+                    src={post.thumbnail}
+                    alt={post.title}
+                    loading="lazy"
+                    decoding="async"
+                    class="post-thumb"
+                  />
+                </a>
+              )}
+              <div class="post-body">
+                {post.pubDate && <time class="post-date">{formatDate(post.pubDate)}</time>}
+                <h2>
+                  <a href={post.link} target="_blank" rel="noopener noreferrer">
+                    {post.title}
+                  </a>
+                </h2>
+                {post.excerpt && <p class="post-excerpt">{post.excerpt}</p>}
+                {post.categories.length > 0 && (
+                  <div class="post-tags">
+                    {post.categories.map((cat) => <span class="tag">{cat}</span>)}
+                  </div>
+                )}
+                <a
+                  href={post.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn--sky post-cta"
+                >
+                  {t.blog.readOnMedium} ↗
+                </a>
+              </div>
+            </article>
+          ))}
+        </div>
+      ) : (
+        <div class="play-card empty-card">
+          <h2>{t.blog.emptyTitle}</h2>
+          <p>{t.blog.emptyDesc}</p>
+          <a
+            href={SITE.social.medium}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn--primary"
+          >
+            {t.blog.profileCta} ↗
+          </a>
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .blog-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.25rem;
+    margin-bottom: 2.25rem;
+  }
+
+  .posts-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+  }
+
+  .post-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .post-thumb-wrap {
+    display: block;
+    border-bottom: 2.5px solid var(--border);
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: var(--bg-muted);
+  }
+
+  .post-thumb {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.35s var(--ease-spring);
+  }
+
+  .post-card:hover .post-thumb {
+    transform: scale(1.04);
+  }
+
+  .post-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 1.15rem;
+  }
+
+  .post-date {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 0.45rem;
+  }
+
+  .post-body h2 {
+    margin: 0 0 0.55rem;
+    font-size: 1.08rem;
+    line-height: 1.3;
+  }
+
+  .post-excerpt {
+    margin: 0 0 1rem;
+    color: var(--text-muted);
+    font-size: 0.88rem;
+    flex: 1;
+  }
+
+  .post-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-bottom: 1rem;
+  }
+
+  .post-cta {
+    align-self: flex-start;
+    padding: 0.55rem 1rem;
+    font-size: 0.85rem;
+  }
+
+  .empty-card {
+    padding: 2.2rem;
+    text-align: center;
+  }
+
+  .empty-card p {
+    color: var(--text-muted);
+    margin: 0 0 1.25rem;
+  }
+
+  @media (max-width: 960px) {
+    .posts-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .posts-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

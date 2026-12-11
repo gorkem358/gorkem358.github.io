@@ -16,10 +16,10 @@ export const SITE = {
     googleSiteVerification: '',
   },
   analytics: {
-    cloudflareBeaconToken: '',
+    cloudflareBeaconToken: '56df1dd428914809b0d97223c317853f',
   },
   contact: {
-    workerEndpoint: '',
-    turnstileSiteKey: '',
+    workerEndpoint: 'https://gorkemio-contact-worker.arslangorkemsimsek.workers.dev',
+    turnstileSiteKey: '0x4AAAAAAGrhFTJyO3mqX-H8',
   },
 } as const;

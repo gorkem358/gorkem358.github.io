@@ -8,16 +8,16 @@ export const tr = {
       'Merhaba, ben Arslan Görkem Şimşek. İzmir’de yaşayan bir yazılım geliştiricisiyim; web alanında ağırlıklı olarak backend ve full-stack projeler geliştiriyorum.',
     aboutTitle: 'Hakkımda — Arslan Görkem Şimşek',
     aboutDescription:
-      'PayTR, HotelRunner, Yonca Gıda ve ajans deneyimlerim, kullandığım teknolojiler, eğitimim ve CV’m.',
+      'Arslan Görkem Şimşek’in PayTR, HotelRunner, Yonca Gıda ve ajans deneyimleri, kullandığı teknolojiler, eğitimi ve güncel CV’si.',
     projectsTitle: 'Projeler — Arslan Görkem Şimşek',
     projectsDescription:
-      'ATK Filo dahil geliştirdiğim web platformları, backend mimarileri ve açık kaynak araçlar.',
+      'Geliştirdiğim web platformları, backend mimarileri ve açık kaynak araçlar.',
     blogTitle: 'Blog — Arslan Görkem Şimşek',
     blogDescription:
       'Yazılım geliştirme, yapay zekâ ve backend deneyimlerim üzerine Medium yazılarım.',
     gameTitle: 'Kendini Kanıtla | Arslan Görkem Şimşek',
     gameDescription:
-      'Ok tuşları veya WASD ile Snake oyna, kahveleri topla ve tüm ziyaretçiler arasındaki global skor tablosuna adını yazdır!',
+      'Eğlenerek vakit geçir, oyunlarda rekor kır ve global skor tablosunda adını silinmez hale getir!',
     contactTitle: 'İletişim — Arslan Görkem Şimşek',
     contactDescription:
       'Proje fikri, iş birliği ya da sadece merhaba demek için bana doğrudan mesaj gönderebilirsin.',

@@ -8,16 +8,16 @@ export const en = {
       'Hello, I’m Arslan Görkem Şimşek, a software developer based in İzmir, Türkiye. I focus on backend architecture and full-stack web development.',
     aboutTitle: 'About — Arslan Görkem Şimşek',
     aboutDescription:
-      'My experience at PayTR, HotelRunner, Yonca Food, and agencies — plus my tech stack, education, and downloadable CV.',
+      'Arslan Görkem Şimşek’s experience at PayTR, HotelRunner, Yonca Food, and agencies — plus tech stack, education, and downloadable CV.',
     projectsTitle: 'Projects — Arslan Görkem Şimşek',
     projectsDescription:
-      'Web platforms including ATK Filo, backend architectures, and open-source tools I have built.',
+      'Web platforms, backend architectures, and open-source tools I have built.',
     blogTitle: 'Blog — Arslan Görkem Şimşek',
     blogDescription:
       'My Medium articles on software engineering, AI, and backend development.',
     gameTitle: 'Prove Yourself | Arslan Görkem Şimşek',
     gameDescription:
-      'Play Snake with Arrow keys or WASD, collect coffee, and claim your spot on the global visitor leaderboard!',
+      'Have fun, beat the high scores across mini-games, and leave your mark on the global leaderboard!',
     contactTitle: 'Contact — Arslan Görkem Şimşek',
     contactDescription:
       'Got a project idea, collaboration, or just want to say hello? Send me a message directly.',

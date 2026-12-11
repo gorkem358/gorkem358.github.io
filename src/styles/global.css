@@ -32,8 +32,10 @@
   --shadow-color: #000000;
 }
 
-[data-layout='wide'] {
-  --container: 80%;
+@media (min-width: 1024px) {
+  [data-layout='wide'] {
+    --container: 80%;
+  }
 }
 
 *,

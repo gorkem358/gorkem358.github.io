@@ -126,13 +126,28 @@ async function sendResendEmail(
   return res.ok;
 }
 
+const ALLOWED_GAMES: Record<string, { kvKey: string; maxScore: number }> = {
+  snake: { kvKey: 'snake:top10', maxScore: 5000 },
+  breakout: { kvKey: 'breakout:top10', maxScore: 50000 },
+};
+
+function resolveGame(raw: string | null | undefined) {
+  const key = (raw || 'snake').toLowerCase();
+  return ALLOWED_GAMES[key] ?? null;
+}
+
 async function handleLeaderboard(request: Request, env: Env, headers: HeadersInit, ip: string): Promise<Response> {
   if (!env.LEADERBOARD_KV) {
     return jsonResponse({ scores: [] }, 200, headers);
   }
 
+  const url = new URL(request.url);
+
   if (request.method === 'GET') {
-    const raw = await env.LEADERBOARD_KV.get(LEADERBOARD_KEY);
+    const gameCfg = resolveGame(url.searchParams.get('game'));
+    if (!gameCfg) return jsonResponse({ error: 'Unknown game' }, 400, headers);
+
+    const raw = await env.LEADERBOARD_KV.get(gameCfg.kvKey);
     const scores: LeaderboardEntry[] = raw ? JSON.parse(raw) : [];
     return jsonResponse({ scores }, 200, headers);
   }
@@ -142,12 +157,15 @@ async function handleLeaderboard(request: Request, env: Env, headers: HeadersIni
       return jsonResponse({ error: 'Too many requests' }, 429, headers);
     }
 
-    let body: { name?: string; score?: number };
+    let body: { name?: string; score?: number; game?: string };
     try {
-      body = (await request.json()) as { name?: string; score?: number };
+      body = (await request.json()) as { name?: string; score?: number; game?: string };
     } catch {
       return jsonResponse({ error: 'Invalid JSON' }, 400, headers);
     }
+
+    const gameCfg = resolveGame(body.game ?? url.searchParams.get('game'));
+    if (!gameCfg) return jsonResponse({ error: 'Unknown game' }, 400, headers);
 
     const name = (body.name || '')
       .replace(/[^\p{L}\p{N}_\- ]/gu, '')
@@ -155,11 +173,11 @@ async function handleLeaderboard(request: Request, env: Env, headers: HeadersIni
       .slice(0, 16);
     const score = Number(body.score);
 
-    if (!name || !Number.isInteger(score) || score <= 0 || score > 5000 || score % 10 !== 0) {
+    if (!name || !Number.isInteger(score) || score <= 0 || score > gameCfg.maxScore || score % 10 !== 0) {
       return jsonResponse({ error: 'Invalid score submission' }, 400, headers);
     }
 
-    const raw = await env.LEADERBOARD_KV.get(LEADERBOARD_KEY);
+    const raw = await env.LEADERBOARD_KV.get(gameCfg.kvKey);
     const scores: LeaderboardEntry[] = raw ? JSON.parse(raw) : [];
     scores.push({
       id: crypto.randomUUID(),
@@ -170,7 +188,7 @@ async function handleLeaderboard(request: Request, env: Env, headers: HeadersIni
     scores.sort((a, b) => b.score - a.score);
     const top10 = scores.slice(0, 10);
 
-    await env.LEADERBOARD_KV.put(LEADERBOARD_KEY, JSON.stringify(top10));
+    await env.LEADERBOARD_KV.put(gameCfg.kvKey, JSON.stringify(top10));
     return jsonResponse({ scores: top10 }, 200, headers);
   }
 
@@ -180,13 +198,15 @@ async function handleLeaderboard(request: Request, env: Env, headers: HeadersIni
       return jsonResponse({ error: 'Unauthorized' }, 401, headers);
     }
 
-    const url = new URL(request.url);
+    const gameCfg = resolveGame(url.searchParams.get('game'));
+    if (!gameCfg) return jsonResponse({ error: 'Unknown game' }, 400, headers);
+
     const id = url.searchParams.get('id');
     const name = url.searchParams.get('name')?.trim().toLowerCase();
     const clearAll = url.searchParams.get('all') === 'true';
 
     if (clearAll) {
-      await env.LEADERBOARD_KV.put(LEADERBOARD_KEY, JSON.stringify([]));
+      await env.LEADERBOARD_KV.put(gameCfg.kvKey, JSON.stringify([]));
       return jsonResponse({ scores: [] }, 200, headers);
     }
 
@@ -194,7 +214,7 @@ async function handleLeaderboard(request: Request, env: Env, headers: HeadersIni
       return jsonResponse({ error: 'Provide ?id=..., ?name=... or ?all=true' }, 400, headers);
     }
 
-    const raw = await env.LEADERBOARD_KV.get(LEADERBOARD_KEY);
+    const raw = await env.LEADERBOARD_KV.get(gameCfg.kvKey);
     const scores: LeaderboardEntry[] = raw ? JSON.parse(raw) : [];
     const filtered = scores.filter((entry) => {
       if (id && entry.id === id) return false;
@@ -202,7 +222,7 @@ async function handleLeaderboard(request: Request, env: Env, headers: HeadersIni
       return true;
     });
 
-    await env.LEADERBOARD_KV.put(LEADERBOARD_KEY, JSON.stringify(filtered));
+    await env.LEADERBOARD_KV.put(gameCfg.kvKey, JSON.stringify(filtered));
     return jsonResponse({ scores: filtered }, 200, headers);
   }
 

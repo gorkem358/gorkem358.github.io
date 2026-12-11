@@ -463,8 +463,14 @@ const backHref = getLocalizedPath('game', locale);
       const ROWS = 5;
       const COLS = 6;
       const ROW_COLORS = ['#f472b6', '#a78bfa', '#38bdf8', '#34d399', '#facc15'];
-      const ROW_LABELS = ['DOCKER', 'REDIS', 'MYSQL', 'LARAVEL', 'PHP'];
       const ROW_POINTS = [50, 40, 30, 20, 10];
+      const LEVEL_POOLS = [
+        ['HTML', 'CSS', 'JS', 'GIT', 'JSON', 'HTTP', 'DOM', 'NPM', 'SVG', 'SASS', 'XML', 'CLI'],
+        ['REACT', 'VUE', 'NEXT', 'ASTRO', 'NODE', 'PHP', 'LARAVEL', 'RAILS', 'REST', 'TS', 'VITE', 'TAILWIND'],
+        ['MYSQL', 'PGSQL', 'REDIS', 'MONGO', 'GRAPHQL', 'OAUTH', 'JWT', 'NGINX', 'GRPC', 'ELASTIC', 'CACHE', 'S3'],
+        ['DOCKER', 'K8S', 'CI/CD', 'AWS', 'TERRAFORM', 'ANSIBLE', 'HELM', 'LINUX', 'KAFKA', 'RABBITMQ', 'GRAFANA', 'CDN'],
+        ['RUST', 'GO', 'WASM', 'EBPF', 'RAFT', 'SHARDING', 'CQRS', 'LLVM', 'C++', 'KERNEL', 'ASM', '0-DAY'],
+      ];
 
       let bricks = [];
       let paddle = { w: 92, h: 14, x: (BW - 92) / 2, y: BH - 28 };
@@ -486,15 +492,17 @@ const backHref = getLocalizedPath('game', locale);
         const topY = 44;
         const brickW = (BW - padX * 2 - gap * (COLS - 1)) / COLS;
         const brickH = 24;
+        const pool = LEVEL_POOLS[Math.min(level - 1, LEVEL_POOLS.length - 1)];
         for (let r = 0; r < ROWS; r++) {
           for (let c = 0; c < COLS; c++) {
+            const label = pool[Math.floor(Math.random() * pool.length)];
             bricks.push({
               x: padX + c * (brickW + gap),
               y: topY + r * (brickH + gap),
               w: brickW,
               h: brickH,
               color: ROW_COLORS[r],
-              label: ROW_LABELS[r],
+              label,
               pts: ROW_POINTS[r],
               alive: true,
             });

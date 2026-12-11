@@ -283,6 +283,11 @@ textarea {
   color: var(--text-muted);
   max-width: 65ch;
   margin: 0;
+  transition: max-width 0.3s ease;
+}
+
+[data-layout='wide'] .page-subtitle {
+  max-width: 92ch;
 }
 
 /* Confetti piece */

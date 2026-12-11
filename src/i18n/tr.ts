@@ -121,7 +121,7 @@ export const tr = {
   },
   about: {
     eyebrow: 'HAKKIMDA',
-    title: 'Liseden beri kod yazan, temiz backend mimarilerine aşık bir geliştirici.',
+    title: 'Liseden beri kod yazan, temiz backend mimarilerine hayran bir geliştirici.',
     intro:
       'Merhaba! Ben Arslan Görkem Şimşek, İzmir’de yaşayan bir Backend Developer’ım. Lise mezuniyetinden bu yana farklı ölçeklerde projeler geliştiriyor, bir yandan öğrenip bir yandan üretmeye devam ediyorum. Ödeme sistemleri, yüksek trafikli API’ler, veritabanı optimizasyonu ve AI destekli modern web arayüzleri en keyif aldığım alanlar.',
     storyTitle: 'Kısa Hikaye',

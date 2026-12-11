@@ -7,6 +7,10 @@ ALLOWED_ORIGIN = "https://arslangorkemsimsek.com.tr"
 FROM_EMAIL = "Arslan Görkem Şimşek <noreply@arslangorkemsimsek.com.tr>"
 TO_EMAIL = "arslangorkemsimsek@gmail.com"
 
+[[kv_namespaces]]
+binding = "LEADERBOARD_KV"
+id = "3ffd4884483d4821bf4ac465a83b5c00"
+
 # Global Snake leaderboard KV namespace (create with: `npx wrangler kv namespace create LEADERBOARD_KV`)
 # [[kv_namespaces]]
 # binding = "LEADERBOARD_KV"

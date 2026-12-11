@@ -91,7 +91,7 @@ export const en = {
     ],
   },
   bento: {
-    projectsTitle: 'Featured Projects',
+    projectsTitle: 'My Projects',
     projectsAll: 'View all',
     stackTitle: 'My Toolkit',
     stackSubtitle: 'Technologies I enjoy using every day',

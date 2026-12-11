@@ -121,7 +121,10 @@ const terminalCommands = [...Object.keys(t.terminal.commands), 'joke', 'secret']
 
       <div class="mini-projects">
         {
-          t.projects.items.slice(0, 3).map((project) => (
+          [...t.projects.items]
+            .sort((a, b) => Number(b.year) - Number(a.year))
+            .slice(0, 3)
+            .map((project) => (
             <article class="mini-project">
               <div class="mini-project-top">
                 <span class:list={['pill', `pill--${project.accent}`]}>{project.category}</span>

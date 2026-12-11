@@ -81,7 +81,7 @@ export const tr = {
       'Bir yazılımcı markete gider: "1 ekmek al, yumurta varsa 6 tane al." Eve 6 ekmekle döner.',
       'İki yazılımcı konuşur: "Benim bilgisayarımda çalışıyor!" — "O zaman bilgisayarını müşteriye kargolayalım."',
       'Senior developer olmak, Google’da ne arayacağını Junior’dan daha hızlı bilmektir. (Artık prompt yazmak da dahil.)',
-      'SQL sorgusu bir bara girer, iki tabloya yaklaşır ve sorar: "Size katılabilir miyim?" (JOIN)',
+      'SQL sorgusu bir bara girer, iki tabloya yaklaşır ve sorar: "Size katılabilir miyim?"',
       'Backend’ci frontend yazınca: "Çalışıyor mu? Çalışıyor. Div ortalanmış mı? Bakmasak olur mu?"',
       'Dünyada 10 çeşit insan vardır: Binary bilenler ve bilmeyenler.',
       'Git commit mesajları: 1) feat: ilk yapı 2) fix: küçük düzeltme 3) fix: bu sefer kesin oldu 4) asdfghjkl.',
@@ -91,7 +91,7 @@ export const tr = {
     ],
   },
   bento: {
-    projectsTitle: 'Öne Çıkan Projeler',
+    projectsTitle: 'Projelerim',
     projectsAll: 'Tümünü gör',
     stackTitle: 'Alet Çantam',
     stackSubtitle: 'Günlük hayatta severek kullandığım teknolojiler',

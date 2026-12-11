@@ -9,7 +9,8 @@ interface Props {
 const { locale } = Astro.props;
 const t = getDictionary(locale);
 
-const categories = Array.from(new Set(t.projects.items.map((p) => p.category)));
+const sortedProjects = [...t.projects.items].sort((a, b) => Number(b.year) - Number(a.year));
+const categories = Array.from(new Set(sortedProjects.map((p) => p.category)));
 ---
 
 <section class="section">
@@ -33,7 +34,7 @@ const categories = Array.from(new Set(t.projects.items.map((p) => p.category)));
 
     <div class="projects-grid">
       {
-        t.projects.items.map((project) => (
+        sortedProjects.map((project) => (
           <article class="play-card project-card reveal" data-category={project.category}>
             <div class="project-top">
               <span class:list={['pill', `pill--${project.accent}`]}>{project.category}</span>

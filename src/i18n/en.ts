@@ -40,7 +40,7 @@ export const en = {
     roleSuffix: '— but aren’t we all full-stack now anyway? 😎',
     wittyLines: [
       'Technically a backend dev, but aren’t we all full-stack now anyway?',
-      'Builds payment systems, drinks coffee, never tests in prod (jk).',
+      'Builds payment systems, drinks coffee, never tests in prod.',
       'Loses sleep when someone forgets a MySQL index.',
       'PHP isn’t dead — it’s actually thriving. Fight me.',
       'Squashes bugs before they get promoted to features.',

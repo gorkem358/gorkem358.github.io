@@ -40,7 +40,7 @@ export const tr = {
     roleSuffix: 'ama artık hepimiz full-stack değil miyiz? 😎',
     wittyLines: [
       'Aslında backend’ciyim ama artık hepimiz full-stack değil miyiz?',
-      'Ödeme sistemleri yazar, kahve içer, prod’da test etmez (şaka şaka).',
+      'Ödeme sistemleri yazar, kahve içer, prod’da test etmez.',
       'MySQL’de index unutulunca uykusu kaçar.',
       'PHP ölmedi, aksine çok keyifli — gelin tartışalım.',
       'Bug’ları özelliğe çevirmeden önce mutlaka yakalar.',

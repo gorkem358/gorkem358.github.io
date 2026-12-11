@@ -110,7 +110,7 @@ const backHref = getLocalizedPath('game', locale);
               </div>
               <div class="hud-stat">
                 <span class="hud-label">{t.game.lives}</span>
-                <span class="hud-val" data-brk-lives>❤️❤️❤️</span>
+                <span class="hud-val" data-brk-lives><span class="heart">❤️</span><span class="heart">❤️</span><span class="heart">❤️</span></span>
               </div>
               <div class="hud-stat">
                 <span class="hud-label">{t.game.best}</span>
@@ -559,7 +559,11 @@ const backHref = getLocalizedPath('game', locale);
       function updateHud() {
         if (scoreEl) scoreEl.textContent = String(score);
         if (levelEl) levelEl.textContent = String(level);
-        if (livesEl) livesEl.textContent = '❤️'.repeat(Math.max(0, lives)) || '💔';
+        if (livesEl) {
+          livesEl.innerHTML = [0, 1, 2]
+            .map((i) => `<span class="heart">${i < lives ? '❤️' : '🖤'}</span>`)
+            .join('');
+        }
         if (score > best) {
           best = score;
           localStorage.setItem('gorkem-breakout-best', String(best));
@@ -732,26 +736,52 @@ const backHref = getLocalizedPath('game', locale);
   }
 
   .hud-stat {
-    padding: 0.65rem 0.8rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.25rem;
+    height: 5rem;
+    padding: 0.5rem 0.4rem;
     background: var(--bg-muted);
     border: 2px solid var(--border);
     border-radius: 14px;
     text-align: center;
+    overflow: hidden;
   }
 
+  /* Reserve 2 lines for labels so HUD height never changes */
   .hud-label {
-    display: block;
-    font-size: 0.72rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.4em;
+    font-size: 0.68rem;
+    line-height: 1.2;
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.04em;
     color: var(--text-muted);
   }
 
+  /* Fixed-height value line: emoji/text swaps never resize the box */
   .hud-val {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 1.7rem;
     font-family: var(--font-mono);
     font-size: 1.2rem;
     font-weight: 900;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .hud-val :global(.heart) {
+    display: inline-block;
+    width: 1.05rem;
+    font-size: 0.95rem;
+    line-height: 1;
+    text-align: center;
   }
 
   .canvas-wrap {
@@ -782,12 +812,22 @@ const backHref = getLocalizedPath('game', locale);
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    gap: 0.85rem;
-    padding: 1.25rem;
+    gap: 0.75rem;
+    padding: 1rem;
+    overflow-y: auto;
     text-align: center;
-    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
     backdrop-filter: blur(4px);
+    overscroll-behavior: contain;
+  }
+
+  /* Vertically center content when it fits, but never clip the top when it doesn't */
+  .overlay > :first-child {
+    margin-top: auto;
+  }
+
+  .overlay > :last-child {
+    margin-bottom: auto;
   }
 
   .overlay[hidden] {
@@ -938,6 +978,20 @@ const backHref = getLocalizedPath('game', locale);
   }
 
   @media (max-width: 900px) {
+    .overlay {
+      gap: 0.55rem;
+      padding: 0.75rem;
+    }
+    .overlay-title {
+      font-size: 1.15rem;
+    }
+    .overlay-sub {
+      font-size: 0.82rem;
+      line-height: 1.35;
+    }
+    .save-form {
+      gap: 0.4rem;
+    }
     .game-layout {
       grid-template-columns: 1fr;
     }

@@ -12,7 +12,7 @@ export const SITE = {
     medium: 'https://medium.com/@arslangorkemsimsek',
   },
   seo: {
-    ogImage: '/og-default.png',
+    ogImage: '/og-default.png?v=2',
     googleSiteVerification: '',
   },
   analytics: {

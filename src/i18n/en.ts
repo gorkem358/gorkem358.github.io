@@ -2,10 +2,10 @@ export const en = {
   meta: {
     siteTitle: 'Arslan Görkem Şimşek — Backend Developer',
     defaultDescription:
-      'Personal website of Arslan Görkem Şimşek. PHP, Laravel, Ruby on Rails, payment systems, high-performance backend architectures, and coffee-fueled projects.',
+      'Hello, I’m Arslan Görkem Şimşek, a software developer based in İzmir, Türkiye. I focus on backend architecture and full-stack web development.',
     homeTitle: 'Arslan Görkem Şimşek — Backend Developer',
     homeDescription:
-      'Backend developer crafting payment systems, scalable APIs, and clean architectures. (And thanks to AI, we’re all full-stack now, right?)',
+      'Hello, I’m Arslan Görkem Şimşek, a software developer based in İzmir, Türkiye. I focus on backend architecture and full-stack web development.',
     aboutTitle: 'About — Arslan Görkem Şimşek',
     aboutDescription:
       'My experience at PayTR, HotelRunner, Yonca Food, and agencies — plus my tech stack, education, and downloadable CV.',

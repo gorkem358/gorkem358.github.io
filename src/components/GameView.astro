@@ -902,7 +902,7 @@ const backHref = getLocalizedPath('game', locale);
     gap: 0.55rem;
   }
 
-  .lb-row {
+  .lb-list :global(.lb-row) {
     display: grid;
     grid-template-columns: 44px 1fr 76px;
     align-items: center;
@@ -914,25 +914,25 @@ const backHref = getLocalizedPath('game', locale);
     font-weight: 700;
   }
 
-  .lb-rank {
+  .lb-list :global(.lb-rank) {
     text-align: center;
   }
 
-  .lb-name {
+  .lb-list :global(.lb-name) {
     text-align: center;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  .lb-score {
+  .lb-list :global(.lb-score) {
     font-family: var(--font-mono);
     font-weight: 900;
     font-variant-numeric: tabular-nums;
     text-align: center;
   }
 
-  .lb-empty {
+  .lb-list :global(.lb-empty) {
     color: var(--text-muted);
     font-size: 0.92rem;
   }

@@ -343,7 +343,7 @@ export const tr = {
     nicknamePlaceholder: 'Rumuz',
     saveScore: 'Skoru Kaydet',
     savedMsg: 'Skor kaydedildi!',
-    leaderboardTitle: 'Global Skor Tablosu (Top 10)',
+    leaderboardTitle: 'Global Skor Tablosu',
     leaderboardLocalNote: 'Şimdilik kendinle yarışıyorsun, çok yakında tüm ziyaretçilerle yarışabileceksin!',
     leaderboardEmpty: 'Henüz skor yok. İlk rekoru sen kır!',
     ranks: [

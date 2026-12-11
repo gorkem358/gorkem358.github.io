@@ -344,7 +344,7 @@ export const en = {
     nicknamePlaceholder: 'Nickname',
     saveScore: 'Save Score',
     savedMsg: 'Score saved!',
-    leaderboardTitle: 'Global Leaderboard (Top 10)',
+    leaderboardTitle: 'Global Leaderboard',
     leaderboardLocalNote: 'For now you’re racing against yourself — soon you’ll be competing with all visitors!',
     leaderboardEmpty: 'No scores yet. Set the first record!',
     ranks: [

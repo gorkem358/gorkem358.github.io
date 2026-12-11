@@ -14,8 +14,6 @@ worker/node_modules/
 
 # Local docs, rules & internal notes (not deployed to public repo)
 .cursorrules
-SEO_AND_MULTILINGUAL_ARCHITECTURE.md
-CHANGELOG.md
 docs/
 
 # IDE & OS

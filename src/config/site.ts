@@ -1,6 +1,6 @@
 export const SITE = {
   name: 'Arslan Görkem Şimşek',
-  shortName: 'Görkem',
+  shortName: 'Görkem Şimşek',
   domain: 'arslangorkemsimsek.com.tr',
   url: 'https://arslangorkemsimsek.com.tr',
   email: 'arslangorkemsimsek@gmail.com',

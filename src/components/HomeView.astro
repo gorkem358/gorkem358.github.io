@@ -1,5 +1,6 @@
 ---
 import { SITE } from '../config/site';
+import { ALL_TECH_STACK } from '../config/stack';
 import type { Locale } from '../i18n/config';
 import { getDictionary, getLocalizedPath } from '../i18n/utils';
 
@@ -10,20 +11,7 @@ interface Props {
 const { locale } = Astro.props;
 const t = getDictionary(locale);
 
-const techStack = [
-  'PHP',
-  'Laravel',
-  'Ruby on Rails',
-  'MySQL',
-  'Redis',
-  'Elasticsearch',
-  'RabbitMQ',
-  'GraphQL',
-  'Docker',
-  'Astro',
-  'TypeScript',
-  'Cloudflare Workers',
-];
+const techStack = ALL_TECH_STACK;
 const workerBase: string = SITE.contact.workerEndpoint;
 const coffeeEndpoint = workerBase ? `${workerBase.replace(/\/$/, '')}/coffee` : '';
 const terminalCommands = [...Object.keys(t.terminal.commands), 'joke', 'secret'];
@@ -161,7 +149,7 @@ const terminalCommands = [...Object.keys(t.terminal.commands), 'joke', 'secret']
       class="play-card bento-item bento-coffee reveal"
       data-coffee-widget
       data-coffee-endpoint={coffeeEndpoint}
-      data-reaction={t.bento.coffeeReaction}
+      data-reactions={JSON.stringify(t.bento.coffeeReactions)}
     >
       <div class="coffee-top">
         <h2>{t.bento.coffeeTitle}</h2>
@@ -309,8 +297,19 @@ const terminalCommands = [...Object.keys(t.terminal.commands), 'joke', 'secret']
       const todayEl = coffeeWidget.querySelector('[data-coffee-today]');
       const totalEl = coffeeWidget.querySelector('[data-coffee-total]');
       const msgEl = coffeeWidget.querySelector('[data-coffee-msg]');
-      const reaction = coffeeWidget.getAttribute('data-reaction') || '';
+      const reactions = JSON.parse(coffeeWidget.getAttribute('data-reactions') || '[]');
       const coffeeApi = coffeeWidget.getAttribute('data-coffee-endpoint') || '';
+      let lastReactionIdx = -1;
+
+      const pickCoffeeReaction = () => {
+        if (!reactions.length) return '';
+        let nextIdx = Math.floor(Math.random() * reactions.length);
+        if (reactions.length > 1 && nextIdx === lastReactionIdx) {
+          nextIdx = (nextIdx + 1) % reactions.length;
+        }
+        lastReactionIdx = nextIdx;
+        return reactions[nextIdx];
+      };
 
       const todayKey = new Date().toISOString().slice(0, 10);
       const readLocal = () => {
@@ -345,7 +344,7 @@ const terminalCommands = [...Object.keys(t.terminal.commands), 'joke', 'secret']
       btn?.addEventListener('click', async (e) => {
         const rect = e.currentTarget.getBoundingClientRect();
         launchConfetti(rect.left + rect.width / 2, rect.top);
-        if (msgEl) msgEl.textContent = reaction;
+        if (msgEl) msgEl.textContent = pickCoffeeReaction();
 
         stats.today += 1;
         stats.total += 1;

@@ -37,9 +37,9 @@ export const en = {
     name: 'Görkem',
     rolePrefix: 'Technically a',
     roleHighlight: 'Backend Developer',
-    roleSuffix: '— but thanks to AI, we’re all full-stack now, right? 😎',
+    roleSuffix: '— but aren’t we all full-stack now anyway? 😎',
     wittyLines: [
-      'Technically a backend dev, but thanks to AI we’re all full-stack now, right?',
+      'Technically a backend dev, but aren’t we all full-stack now anyway?',
       'Builds payment systems, drinks coffee, never tests in prod (jk).',
       'Loses sleep when someone forgets a MySQL index.',
       'PHP isn’t dead — it’s actually thriving. Fight me.',
@@ -93,15 +93,23 @@ export const en = {
     moodTitle: 'What I’m Up To',
     moodItems: [
       'Physical POS backend services, bank integrations & payment APIs at PayTR',
-      'Multilingual, high-SEO Laravel + Filament platforms (like ATK Filo)',
-      'Blazing-fast static websites with Astro & Cloudflare Workers',
+      'Google Chrome extensions to make my daily workflow easier',
     ],
     coffeeTitle: 'Coffee & Code Balance',
     coffeeTodayLabel: 'Today',
     coffeeTotalLabel: 'Total',
-    coffeeDesc: 'POS terminals & APIs running at 100% uptime.',
+    coffeeDesc: 'Buy a coffee and boost code quality by +10.',
     coffeeButton: '+1 Coffee',
-    coffeeReaction: 'Thanks! Performance +10%, sleepiness -50%.',
+    coffeeReactions: [
+      'Thanks! Performance +10%, sleepiness -50%.',
+      'Smooth! The next SQL query is definitely running in 0.001ms.',
+      'Caffeine levels optimal — shipping a new feature soon!',
+      'Much appreciated! 3 bugs just vanished into thin air.',
+      'Filter coffee buff active: not even CSS scares me now.',
+      'Another cup? At this rate I’ll refactor till sunrise.',
+      'Hot and fresh! Caches are warm and brain is at 110%.',
+      'That hit the spot — now excuse me while I admire my own code.',
+    ],
     ctaTitle: 'Got an idea in mind?',
     ctaSubtitle: 'Let’s build something fast, solid, and never boring. Drop a message.',
     ctaButton: 'Get in Touch',
@@ -113,7 +121,7 @@ export const en = {
       'Hi! I’m Arslan Görkem Şimşek, a Backend Developer based in İzmir, Turkey. Since graduating high school, I’ve been building projects at different scales while continuously learning and shipping. Payment systems, high-traffic APIs, database optimization, and AI-assisted modern web interfaces are my favorite playground.',
     storyTitle: 'Short Story',
     storyP1:
-      'I’m currently developing backend services for PayTR’s physical POS product — handling real-time card transactions, bank integrations, refund/reversal flows, settlement, and secure payment APIs. Previously, I worked on core Ruby on Rails services & API integrations at HotelRunner, internal CRM & Elasticsearch search at PayTR, B2B/IT systems at Yonca Food, and numerous client projects at Frontal Creative Agency.',
+      'I’m currently developing backend services for PayTR’s physical POS product — handling real-time card transactions, bank integrations, refund/reversal flows, settlement, and secure payment APIs. Previously, I built reservation platform integrations on the core Ruby on Rails project at HotelRunner, worked on internal CRM & Elasticsearch search at PayTR, B2B/IT systems at Yonca Food, and numerous client projects at Frontal Creative Agency.',
     storyP2:
       'I believe every project teaches us something new. As much as I care about database normalization, indexing, and clean architecture, I also love adding playful touches that make people smile.',
     ctaCv: 'Download My CV (PDF)',
@@ -125,7 +133,7 @@ export const en = {
         period: 'June 2025 — Present',
         summary:
           'Developing backend services for physical POS terminals: real-time card transactions, bank integrations, refund & reversal flows, settlement, and secure payment APIs.',
-        tags: ['Laravel', 'PHP', 'MySQL', 'Redis'],
+        tags: ['Laravel', 'PHP', 'MySQL', 'Redis', 'Docker'],
       },
       {
         company: 'HotelRunner',
@@ -141,7 +149,7 @@ export const en = {
         period: 'March 2022 — April 2024',
         summary:
           'Developed and maintained internal CRM software, complex indexed SQL queries, a custom Elasticsearch search engine, and Resource APIs.',
-        tags: ['PHP', 'Laravel', 'MySQL', 'Redis', 'Elasticsearch'],
+        tags: ['PHP', 'Laravel', 'MySQL', 'Redis', 'Elasticsearch', 'Docker'],
       },
       {
         company: 'Yonca Food A.Ş.',
@@ -202,7 +210,7 @@ export const en = {
       },
       {
         title: 'Playful Details',
-        desc: 'Serious engineering matters, yet interfaces don’t have to feel robotic.',
+        desc: 'Smart algorithms matter, yet interfaces don’t have to feel boring.',
       },
     ],
     stackTitle: 'Tech Stack',
@@ -214,9 +222,10 @@ export const en = {
     filterAll: 'All',
     viewCode: 'Code',
     viewLive: 'Live',
+    youAreHere: 'You’re here',
     items: [
       {
-        title: 'ATK Filo — Car Rental Platform',
+        title: 'ATK Filo',
         category: 'Full-Stack',
         year: '2026',
         description:
@@ -224,6 +233,7 @@ export const en = {
         tags: ['Laravel 13', 'PHP 8.5', 'Filament v5', 'i18n & RTL', 'SEO'],
         github: '',
         live: 'https://atkfilo.com',
+        isCurrentSite: false,
         accent: 'mint',
       },
       {
@@ -233,8 +243,9 @@ export const en = {
         description:
           'My personal website built with Astro, TR/EN i18n, technical SEO, Cloudflare Worker + Resend mail service, and a playful bento UI.',
         tags: ['Astro', 'TypeScript', 'Cloudflare Workers', 'SEO'],
-        github: 'https://github.com/gorkem358/gorkem358.github.io',
-        live: 'https://arslangorkemsimsek.com.tr',
+        github: '',
+        live: '',
+        isCurrentSite: true,
         accent: 'yellow',
       },
       {
@@ -244,8 +255,9 @@ export const en = {
         description:
           'Cloudflare Worker gateway for static sites with honeypot, rate limiting, Turnstile verification, and localized auto-reply emails.',
         tags: ['Cloudflare Workers', 'Resend', 'Turnstile', 'TypeScript'],
-        github: 'https://github.com/gorkem358/gorkem358.github.io',
+        github: '',
         live: '',
+        isCurrentSite: false,
         accent: 'pink',
       },
     ],
@@ -254,7 +266,7 @@ export const en = {
     eyebrow: 'CONTACT',
     title: 'Say Hello!',
     subtitle:
-      'Have a project, technical question, or just want to chat over virtual coffee? Fill out the form — it lands straight in my inbox via Cloudflare Worker + Resend.',
+      'Have a project, technical question, or just want to chat over coffee? Fill out the form below.',
     form: {
       nameLabel: 'Your Name',
       namePlaceholder: 'e.g. Jane Doe',
@@ -299,7 +311,7 @@ export const en = {
     saveScore: 'Save Score',
     savedMsg: 'Score saved!',
     leaderboardTitle: 'Global Leaderboard (Top 10)',
-    leaderboardLocalNote: 'Once Cloudflare KV is connected, all visitors share this leaderboard (showing local scores for now).',
+    leaderboardLocalNote: 'For now you’re racing against yourself — soon you’ll be competing with all visitors!',
     leaderboardEmpty: 'No scores yet. Set the first record!',
     ranks: [
       { min: 0, title: 'Intern Snake', comment: 'Just a warm-up, go for another round!' },

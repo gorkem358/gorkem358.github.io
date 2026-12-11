@@ -1,5 +1,6 @@
 ---
 import { SITE } from '../config/site';
+import { STACK_GROUPS } from '../config/stack';
 import type { Locale } from '../i18n/config';
 import { getDictionary, getLocalizedPath } from '../i18n/utils';
 
@@ -10,20 +11,7 @@ interface Props {
 const { locale } = Astro.props;
 const t = getDictionary(locale);
 
-const stackGroups = [
-  {
-    label: 'Backend',
-    items: ['PHP', 'Laravel', 'Ruby on Rails', 'GraphQL (Lighthouse)', 'REST / XML APIs', 'SOLID & OOP'],
-  },
-  {
-    label: 'Data & Messaging',
-    items: ['MySQL', 'MSSQL', 'Redis', 'Elasticsearch', 'RabbitMQ', 'DB Normalization & Indexing'],
-  },
-  {
-    label: 'Frontend & DevOps',
-    items: ['Astro', 'TypeScript', 'JavaScript', 'Docker', 'AWS S3', 'Nginx / Apache', 'Cloudflare Workers'],
-  },
-];
+const stackGroups = STACK_GROUPS;
 ---
 
 <section class="section">

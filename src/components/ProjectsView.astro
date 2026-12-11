@@ -48,12 +48,10 @@ const categories = Array.from(new Set(t.projects.items.map((p) => p.category)));
             </div>
 
             <div class="project-links">
-              {project.github && (
-                <a href={project.github} target="_blank" rel="noopener noreferrer" class="btn">
-                  {t.projects.viewCode} ↗
-                </a>
+              {project.isCurrentSite && (
+                <span class="here-badge">📍 {t.projects.youAreHere}</span>
               )}
-              {project.live && (
+              {!project.isCurrentSite && project.live && (
                 <a href={project.live} target="_blank" rel="noopener noreferrer" class="btn btn--primary">
                   {t.projects.viewLive} ↗
                 </a>
@@ -168,6 +166,20 @@ const categories = Array.from(new Set(t.projects.items.map((p) => p.category)));
     display: flex;
     flex-wrap: wrap;
     gap: 0.7rem;
+  }
+
+  .here-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.65rem 1.2rem;
+    font-weight: 800;
+    font-size: 0.92rem;
+    background: var(--accent-mint);
+    color: #18181b;
+    border: 2.5px solid var(--border);
+    border-radius: 999px;
+    box-shadow: 4px 4px 0 var(--shadow-color);
   }
 
   @media (max-width: 768px) {

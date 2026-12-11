@@ -37,9 +37,9 @@ export const tr = {
     name: 'Görkem',
     rolePrefix: 'Aslında',
     roleHighlight: 'Backend Developer',
-    roleSuffix: 'ama AI sayesinde hepimiz full-stack yeeaağğ 😎',
+    roleSuffix: 'ama artık hepimiz full-stack değil miyiz? 😎',
     wittyLines: [
-      'Aslında backend’ciyim ama AI sağ olsun artık hepimiz full-stack yeeaağğ.',
+      'Aslında backend’ciyim ama artık hepimiz full-stack değil miyiz?',
       'Ödeme sistemleri yazar, kahve içer, prod’da test etmez (şaka şaka).',
       'MySQL’de index unutulunca uykusu kaçar.',
       'PHP ölmedi, aksine çok keyifli — gelin tartışalım.',
@@ -93,15 +93,23 @@ export const tr = {
     moodTitle: 'Şu An Ne Yapıyorum?',
     moodItems: [
       'PayTR’de fiziksel POS backend servisleri, banka entegrasyonları ve ödeme API’leri',
-      'Laravel + Filament ile çok dilli ve yüksek SEO’lu platformlar (ATK Filo)',
-      'Astro & Cloudflare Workers ile ışık hızında statik web siteleri',
+      'İşimi kolaylaştıracak Google Chrome eklentileri',
     ],
     coffeeTitle: 'Kahve & Kod Dengesi',
     coffeeTodayLabel: 'Bugün',
     coffeeTotalLabel: 'Toplam',
-    coffeeDesc: 'POS terminalleri ve API’ler %100 performansla ayakta.',
+    coffeeDesc: 'Bir fincan kahve ısmarla, kod kalitesi +10 artsın.',
     coffeeButton: '+1 Kahve Ismarla',
-    coffeeReaction: 'Teşekkürler! Performans +%10, uyku -%50.',
+    coffeeReactions: [
+      'Teşekkürler! Performans +%10, uyku -%50.',
+      'Oh mis! Bir sonraki SQL sorgusu kesin 0.001ms sürecek.',
+      'Kafein seviyesi kritik eşiğin üstünde, yeni feature yolda!',
+      'Ellerin dert görmesin, bu fincanla 3 bug daha tarihe karıştı.',
+      'Filtre kahve etkisi aktif: artık CSS bile korkutmuyor.',
+      'Bir kahve daha mı? Bu gidişle sabaha kadar refactor atarım.',
+      'Sıcak geldi! Cache’ler ısındı, beyin %110 çalışıyor.',
+      'Çok iyi geldi, şimdi gidip kendi yazdığım kodu öveceğim.',
+    ],
     ctaTitle: 'Aklında bir proje mi var?',
     ctaSubtitle: 'Sıkıcı olmayan, hızlı ve sağlam bir şey yapalım. Mesaj at, konuşalım.',
     ctaButton: 'İletişime Geç',
@@ -113,7 +121,7 @@ export const tr = {
       'Merhaba! Ben Arslan Görkem Şimşek, İzmir’de yaşayan bir Backend Developer’ım. Lise mezuniyetinden bu yana farklı ölçeklerde projeler geliştiriyor, bir yandan öğrenip bir yandan üretmeye devam ediyorum. Ödeme sistemleri, yüksek trafikli API’ler, veritabanı optimizasyonu ve AI destekli modern web arayüzleri en keyif aldığım alanlar.',
     storyTitle: 'Kısa Hikaye',
     storyP1:
-      'Şu an PayTR bünyesinde fiziksel POS ürününün backend servislerini geliştiriyorum: gerçek zamanlı kart işlemleri, banka entegrasyonları, iade/iptal akışları ve gün sonu (settlement) süreçleri. Öncesinde HotelRunner’da Ruby on Rails ile core proje ve API entegrasyonlarında, PayTR’de iç CRM & Elasticsearch tarafında, Yonca Gıda’da B2B/IT süreçlerinde ve Frontal Creative Agency’de çok sayıda web projesinde görev aldım.',
+      'Şu an PayTR bünyesinde fiziksel POS ürününün backend servislerini geliştiriyorum: gerçek zamanlı kart işlemleri, banka entegrasyonları, iade/iptal akışları ve gün sonu (settlement) süreçleri. Öncesinde HotelRunner’da Ruby on Rails ile core projede rezervasyon platformu entegrasyonları geliştirdim; PayTR’de iç CRM & Elasticsearch tarafında, Yonca Gıda’da B2B/IT süreçlerinde ve Frontal Creative Agency’de çok sayıda web projesinde görev aldım.',
     storyP2:
       'Her projenin yeni bir şey öğrettiğine inanıyorum. Veritabanı normalizasyonu, doğru indeksleme ve temiz mimari kadar; kullanıcıyı gülümseten muzip detayları da seviyorum.',
     ctaCv: 'Özgeçmişimi İndir (PDF)',
@@ -125,7 +133,7 @@ export const tr = {
         period: 'Haziran 2025 — Devam',
         summary:
           'Fiziksel POS ürünü için backend servisleri; gerçek zamanlı kart işlemleri, banka entegrasyonları, iade/iptal (refund & reversal), gün sonu (settlement) ve güvenli ödeme API’leri.',
-        tags: ['Laravel', 'PHP', 'MySQL', 'Redis'],
+        tags: ['Laravel', 'PHP', 'MySQL', 'Redis', 'Docker'],
       },
       {
         company: 'HotelRunner',
@@ -141,7 +149,7 @@ export const tr = {
         period: 'Mart 2022 — Nisan 2024',
         summary:
           'Büyük geliştirme ekosistemi içinde canlı iç CRM yazılımı, karmaşık SQL sorguları ve indeksleme, Elasticsearch özel arama motoru ve Resource API’leri.',
-        tags: ['PHP', 'Laravel', 'MySQL', 'Redis', 'Elasticsearch'],
+        tags: ['PHP', 'Laravel', 'MySQL', 'Redis', 'Elasticsearch', 'Docker'],
       },
       {
         company: 'Yonca Gıda A.Ş.',
@@ -202,7 +210,7 @@ export const tr = {
       },
       {
         title: 'Muzip Detaylar',
-        desc: 'Ciddi mühendislik şart ama arayüzün sıkıcı olması gerekmiyor.',
+        desc: 'Gelişmiş algoritmalar şart ama arayüzün sıkıcı olması gerekmiyor.',
       },
     ],
     stackTitle: 'Kullandığım Teknolojiler',
@@ -214,9 +222,10 @@ export const tr = {
     filterAll: 'Tümü',
     viewCode: 'Kod',
     viewLive: 'Canlı',
+    youAreHere: 'Buradasın',
     items: [
       {
-        title: 'ATK Filo — Araç Kiralama Platformu',
+        title: 'ATK Filo',
         category: 'Full-Stack',
         year: '2026',
         description:
@@ -224,6 +233,7 @@ export const tr = {
         tags: ['Laravel 13', 'PHP 8.5', 'Filament v5', 'i18n & RTL', 'SEO'],
         github: '',
         live: 'https://atkfilo.com',
+        isCurrentSite: false,
         accent: 'mint',
       },
       {
@@ -233,8 +243,9 @@ export const tr = {
         description:
           'Astro, TR/EN i18n, teknik SEO, Cloudflare Worker + Resend iletişim servisi ve eğlenceli bento arayüzüyle hazırlanan kişisel sitem.',
         tags: ['Astro', 'TypeScript', 'Cloudflare Workers', 'SEO'],
-        github: 'https://github.com/gorkem358/gorkem358.github.io',
-        live: 'https://arslangorkemsimsek.com.tr',
+        github: '',
+        live: '',
+        isCurrentSite: true,
         accent: 'yellow',
       },
       {
@@ -244,8 +255,9 @@ export const tr = {
         description:
           'Statik siteler için honeypot, rate-limit, Turnstile doğrulaması ve dile duyarlı otomatik yanıt sunan Cloudflare Worker servisi.',
         tags: ['Cloudflare Workers', 'Resend', 'Turnstile', 'TypeScript'],
-        github: 'https://github.com/gorkem358/gorkem358.github.io',
+        github: '',
         live: '',
+        isCurrentSite: false,
         accent: 'pink',
       },
     ],
@@ -254,7 +266,7 @@ export const tr = {
     eyebrow: 'İLETİŞİM',
     title: 'Bir Merhaba De!',
     subtitle:
-      'Yeni bir proje, teknik danışmanlık ya da sadece kahve muhabbeti için formu doldurabilirsin. Cloudflare Worker + Resend ile doğrudan kutuma düşer.',
+      'Yeni bir proje, teknik sorular ya da sadece kahve muhabbeti için formu doldurabilirsin.',
     form: {
       nameLabel: 'Adın Soyadın',
       namePlaceholder: 'Örn. Ali Yılmaz',
@@ -299,7 +311,7 @@ export const tr = {
     saveScore: 'Skoru Kaydet',
     savedMsg: 'Skor kaydedildi!',
     leaderboardTitle: 'Global Skor Tablosu (Top 10)',
-    leaderboardLocalNote: 'Cloudflare KV bağlanınca tüm ziyaretçilerin skorları burada ortak listelenir (şimdilik yerel skorların gösteriliyor).',
+    leaderboardLocalNote: 'Şimdilik kendinle yarışıyorsun, çok yakında tüm ziyaretçilerle yarışabileceksin!',
     leaderboardEmpty: 'Henüz skor yok. İlk rekoru sen kır!',
     ranks: [
       { min: 0, title: 'Stajyer Yılan', comment: 'Daha ısınma turuydu, bir tur daha!' },

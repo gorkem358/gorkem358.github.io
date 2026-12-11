@@ -15,7 +15,7 @@ export const en = {
     blogTitle: 'Blog — Arslan Görkem Şimşek',
     blogDescription:
       'My Medium articles on software engineering, AI, and backend development.',
-    gameTitle: 'Prove Yourself — Snake | Arslan Görkem Şimşek',
+    gameTitle: 'Prove Yourself | Arslan Görkem Şimşek',
     gameDescription:
       'Play Snake with Arrow keys or WASD, collect coffee, and claim your spot on the global visitor leaderboard!',
     contactTitle: 'Contact — Arslan Görkem Şimşek',

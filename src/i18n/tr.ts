@@ -15,7 +15,7 @@ export const tr = {
     blogTitle: 'Blog — Arslan Görkem Şimşek',
     blogDescription:
       'Yazılım geliştirme, yapay zekâ ve backend deneyimlerim üzerine Medium yazılarım.',
-    gameTitle: 'Kendini Kanıtla — Snake | Arslan Görkem Şimşek',
+    gameTitle: 'Kendini Kanıtla | Arslan Görkem Şimşek',
     gameDescription:
       'Ok tuşları veya WASD ile Snake oyna, kahveleri topla ve tüm ziyaretçiler arasındaki global skor tablosuna adını yazdır!',
     contactTitle: 'İletişim — Arslan Görkem Şimşek',

@@ -56,7 +56,7 @@ export const en = {
   terminal: {
     title: 'gorkem@izmir ~ zsh',
     hint: 'Click or type a command: whoami, skills, coffee, joke, secret',
-    welcome: 'Welcome! Pick a command below or type one and hit Enter. (joke gives a fresh one each time!)',
+    welcome: 'Welcome! Pick a command below or type one and hit Enter.',
     placeholder: 'type a command...',
     unknown: 'Command not found, but I respect the curiosity. Try: whoami, skills, coffee, joke, secret',
     commands: {

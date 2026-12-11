@@ -56,7 +56,7 @@ export const tr = {
   terminal: {
     title: 'gorkem@izmir ~ zsh',
     hint: 'Bir komuta tıkla veya yaz: whoami, skills, coffee, joke, secret',
-    welcome: 'Hoş geldin! Mini terminale bir komut seç veya yaz ve Enter’a bas. (joke her seferinde farklı gelir!)',
+    welcome: 'Hoş geldin! Mini terminale bir komut seç veya yaz ve Enter’a bas.',
     placeholder: 'komut yaz...',
     unknown: 'Böyle bir komut yok ama meraklı ruhunu sevdim. Dene: whoami, skills, coffee, joke, secret',
     commands: {

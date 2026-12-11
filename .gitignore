@@ -1,0 +1,26 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+.astro/
+.output/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+worker/.dev.vars
+worker/.wrangler/
+worker/node_modules/
+
+# Local docs, rules & internal notes (not deployed to public repo)
+.cursorrules
+SEO_AND_MULTILINGUAL_ARCHITECTURE.md
+CHANGELOG.md
+docs/
+
+# IDE & OS
+.idea/
+.vscode/
+.DS_Store
+*.log
+npm-debug.log*

@@ -1,0 +1,88 @@
+---
+import { SITE } from '../config/site';
+import type { Locale } from '../i18n/config';
+import { getDictionary, getLocalizedPath } from '../i18n/utils';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getDictionary(locale);
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <p class="footer-tagline">{t.footer.builtWith}</p>
+      <p class="footer-copy">© {year} {SITE.name}. {t.footer.rights}</p>
+    </div>
+
+    <div class="footer-links">
+      <a href={SITE.social.github} target="_blank" rel="noopener noreferrer" class="footer-link">
+        GitHub
+      </a>
+      <a href={SITE.social.linkedin} target="_blank" rel="noopener noreferrer" class="footer-link">
+        LinkedIn
+      </a>
+      <a href={SITE.cvPath} download="ArslanGorkemSimsek-CV.pdf" class="footer-link">
+        {t.footer.downloadCv} ↓
+      </a>
+      <a href={getLocalizedPath('contact', locale)} class="footer-link">
+        {t.nav.contact}
+      </a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: 4rem;
+    padding-block: 2.5rem;
+    border-top: 2.5px solid var(--border);
+    background: var(--bg-elevated);
+    content-visibility: auto;
+  }
+
+  .footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+
+  .footer-tagline {
+    margin: 0 0 0.3rem;
+    font-weight: 700;
+  }
+
+  .footer-copy {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+  }
+
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+
+  .footer-link {
+    padding: 0.4rem 0.9rem;
+    font-size: 0.88rem;
+    font-weight: 700;
+    border: 2px solid var(--border);
+    border-radius: 999px;
+    background: var(--bg-muted);
+    transition: transform 0.2s var(--ease-spring), background-color 0.2s ease;
+  }
+
+  .footer-link:hover {
+    background: var(--accent-yellow);
+    color: #18181b;
+    transform: translateY(-2px);
+  }
+</style>

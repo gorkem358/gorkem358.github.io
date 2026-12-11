@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ContactView from '../components/ContactView.astro';
+import { getCanonicalUrl, getDictionary } from '../i18n/utils';
+
+const locale = 'tr';
+const t = getDictionary(locale);
+const breadcrumbs = [
+  { name: t.breadcrumbs.home, url: getCanonicalUrl('home', locale) },
+  { name: t.nav.contact, url: getCanonicalUrl('contact', locale) },
+];
+---
+
+<BaseLayout
+  locale={locale}
+  route="contact"
+  title={t.meta.contactTitle}
+  description={t.meta.contactDescription}
+  breadcrumbs={breadcrumbs}
+>
+  <ContactView locale={locale} />
+</BaseLayout>

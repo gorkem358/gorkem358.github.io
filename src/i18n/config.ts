@@ -1,0 +1,57 @@
+export const LOCALES = ['tr', 'en'] as const;
+export type Locale = (typeof LOCALES)[number];
+
+export const DEFAULT_LOCALE: Locale = 'tr';
+
+export interface LocaleMeta {
+  code: Locale;
+  name: string;
+  nativeName: string;
+  hreflang: string;
+  ogLocale: string;
+  dir: 'ltr' | 'rtl';
+}
+
+export const LOCALE_META: Record<Locale, LocaleMeta> = {
+  tr: {
+    code: 'tr',
+    name: 'Turkish',
+    nativeName: 'TR',
+    hreflang: 'tr',
+    ogLocale: 'tr_TR',
+    dir: 'ltr',
+  },
+  en: {
+    code: 'en',
+    name: 'English',
+    nativeName: 'EN',
+    hreflang: 'en',
+    ogLocale: 'en_US',
+    dir: 'ltr',
+  },
+};
+
+export type RouteKey = 'home' | 'about' | 'projects' | 'game' | 'contact';
+
+export const ROUTE_PATHS: Record<RouteKey, Record<Locale, string>> = {
+  home: {
+    tr: '/',
+    en: '/en/',
+  },
+  about: {
+    tr: '/hakkimda',
+    en: '/en/about',
+  },
+  projects: {
+    tr: '/projeler',
+    en: '/en/projects',
+  },
+  game: {
+    tr: '/kendini-kanitla',
+    en: '/en/prove-yourself',
+  },
+  contact: {
+    tr: '/iletisim',
+    en: '/en/contact',
+  },
+};

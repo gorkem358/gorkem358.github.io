@@ -1,0 +1,122 @@
+---
+import { SITE } from '../config/site';
+import { LOCALE_META, type Locale, type RouteKey } from '../i18n/config';
+import { getAlternateLinks, getAlternateLocale, getCanonicalUrl, getDictionary } from '../i18n/utils';
+
+export interface BreadcrumbItem {
+  name: string;
+  url: string;
+}
+
+interface Props {
+  locale: Locale;
+  route?: RouteKey;
+  title: string;
+  description: string;
+  noindex?: boolean;
+  breadcrumbs?: BreadcrumbItem[];
+}
+
+const { locale, route, title, description, noindex = false, breadcrumbs } = Astro.props;
+const t = getDictionary(locale);
+const localeMeta = LOCALE_META[locale];
+const altLocaleMeta = LOCALE_META[getAlternateLocale(locale)];
+
+const canonicalUrl = route
+  ? getCanonicalUrl(route, locale)
+  : new URL(Astro.url.pathname, SITE.url).toString();
+const alternates = route ? getAlternateLinks(route) : [];
+const ogImageUrl = new URL(SITE.seo.ogImage, SITE.url).toString();
+
+const personSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: SITE.name,
+  url: SITE.url,
+  email: `mailto:${SITE.email}`,
+  jobTitle: locale === 'tr' ? 'Backend Yazılım Geliştirici' : 'Backend Software Developer',
+  sameAs: Object.values(SITE.social).filter(Boolean),
+};
+
+const websiteSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: SITE.name,
+  url: SITE.url,
+  inLanguage: ['tr', 'en'],
+};
+
+const breadcrumbSchema =
+  breadcrumbs && breadcrumbs.length > 0
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: breadcrumbs.map((item, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: item.name,
+          item: item.url,
+        })),
+      }
+    : null;
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{title}</title>
+<meta name="description" content={description} />
+<meta
+  name="robots"
+  content={noindex
+    ? 'noindex, nofollow'
+    : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'}
+/>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="canonical" href={canonicalUrl} />
+
+{
+  alternates.map((alt) => (
+    <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />
+  ))
+}
+
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={SITE.name} />
+<meta property="og:locale" content={localeMeta.ogLocale} />
+<meta property="og:locale:alternate" content={altLocaleMeta.ogLocale} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonicalUrl} />
+<meta property="og:image" content={ogImageUrl} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={t.meta.siteTitle} />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImageUrl} />
+
+{
+  SITE.seo.googleSiteVerification && (
+    <meta name="google-site-verification" content={SITE.seo.googleSiteVerification} />
+  )
+}
+
+<script type="application/ld+json" set:html={JSON.stringify(personSchema)} />
+<script type="application/ld+json" set:html={JSON.stringify(websiteSchema)} />
+{
+  breadcrumbSchema && (
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+  )
+}
+
+{
+  SITE.analytics.cloudflareBeaconToken && (
+    <script
+      defer
+      src="https://static.cloudflareinsights.com/beacon.min.js"
+      data-cf-beacon={JSON.stringify({ token: SITE.analytics.cloudflareBeaconToken })}
+    />
+  )
+}

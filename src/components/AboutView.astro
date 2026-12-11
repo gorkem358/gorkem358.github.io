@@ -1,0 +1,285 @@
+---
+import { SITE } from '../config/site';
+import type { Locale } from '../i18n/config';
+import { getDictionary, getLocalizedPath } from '../i18n/utils';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getDictionary(locale);
+
+const stackGroups = [
+  {
+    label: 'Backend',
+    items: ['PHP', 'Laravel', 'Ruby on Rails', 'GraphQL (Lighthouse)', 'REST / XML APIs', 'SOLID & OOP'],
+  },
+  {
+    label: 'Data & Messaging',
+    items: ['MySQL', 'MSSQL', 'Redis', 'Elasticsearch', 'RabbitMQ', 'DB Normalization & Indexing'],
+  },
+  {
+    label: 'Frontend & DevOps',
+    items: ['Astro', 'TypeScript', 'JavaScript', 'Docker', 'AWS S3', 'Nginx / Apache', 'Cloudflare Workers'],
+  },
+];
+---
+
+<section class="section">
+  <div class="container">
+    <span class="eyebrow">{t.about.eyebrow}</span>
+    <h1 class="page-title">{t.about.title}</h1>
+    <p class="page-subtitle">{t.about.intro}</p>
+
+    <div class="about-actions">
+      <a href={SITE.cvPath} download="ArslanGorkemSimsek-CV.pdf" class="btn btn--primary">
+        {t.about.ctaCv} ↓
+      </a>
+      <a href={getLocalizedPath('contact', locale)} class="btn btn--sky">
+        {t.hero.ctaContact} →
+      </a>
+    </div>
+
+    <div class="about-grid">
+      <article class="play-card about-story reveal">
+        <h2>{t.about.storyTitle}</h2>
+        <p>{t.about.storyP1}</p>
+        <p>{t.about.storyP2}</p>
+      </article>
+
+      <div class="principles-grid reveal">
+        {
+          t.about.principles.map((item, idx) => (
+            <article class="play-card principle-card">
+              <span class="principle-num">0{idx + 1}</span>
+              <h3>{item.title}</h3>
+              <p>{item.desc}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="experience-section reveal">
+      <h2 class="sub-heading">{t.about.experienceTitle}</h2>
+      <div class="timeline-grid">
+        {
+          t.about.experiences.map((exp) => (
+            <article class="play-card timeline-card">
+              <div class="timeline-top">
+                <div>
+                  <h3>{exp.company}</h3>
+                  <p class="timeline-role">{exp.role}</p>
+                </div>
+                <span class="pill pill--yellow">{exp.period}</span>
+              </div>
+              <p class="timeline-summary">{exp.summary}</p>
+              <div class="stack-list">
+                {exp.tags.map((tag) => <span class="tag">{tag}</span>)}
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="education-section reveal">
+      <h2 class="sub-heading">{t.about.educationTitle}</h2>
+      <div class="edu-grid">
+        {
+          t.about.educations.map((edu) => (
+            <article class="play-card edu-card">
+              <span class="pill pill--sky">{edu.period}</span>
+              <h3>{edu.school}</h3>
+              <p>{edu.degree}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="play-card stack-card reveal">
+      <h2>{t.about.stackTitle}</h2>
+      <div class="stack-groups">
+        {
+          stackGroups.map((group) => (
+            <div>
+              <h3>{group.label}</h3>
+              <div class="stack-list">
+                {group.items.map((tech) => <span class="tag">{tech}</span>)}
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .about-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.9rem;
+    margin-top: 1.5rem;
+  }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 1.5rem;
+    margin-top: 2rem;
+  }
+
+  .about-story {
+    padding: 1.8rem;
+  }
+
+  .about-story h2 {
+    margin: 0 0 1rem;
+  }
+
+  .about-story p {
+    color: var(--text-muted);
+    margin: 0 0 1rem;
+  }
+
+  .principles-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
+
+  .principle-card {
+    padding: 1.35rem;
+  }
+
+  .principle-num {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-weight: 800;
+    font-size: 0.85rem;
+    padding: 0.2rem 0.55rem;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    background: var(--accent-pink);
+    color: #18181b;
+    margin-bottom: 0.75rem;
+  }
+
+  .principle-card h3 {
+    margin: 0 0 0.4rem;
+    font-size: 1.05rem;
+  }
+
+  .principle-card p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+
+  .sub-heading {
+    font-size: 1.65rem;
+    letter-spacing: -0.02em;
+    margin: 2.75rem 0 1.25rem;
+  }
+
+  .timeline-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem;
+  }
+
+  .timeline-card {
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .timeline-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.6rem;
+  }
+
+  .timeline-card h3 {
+    margin: 0;
+    font-size: 1.15rem;
+  }
+
+  .timeline-role {
+    margin: 0.2rem 0 0;
+    font-weight: 700;
+    font-size: 0.92rem;
+    color: var(--text-muted);
+  }
+
+  .timeline-summary {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--text-muted);
+    flex: 1;
+  }
+
+  .edu-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+  }
+
+  .edu-card {
+    padding: 1.4rem;
+  }
+
+  .edu-card h3 {
+    margin: 0.85rem 0 0.35rem;
+    font-size: 1.05rem;
+  }
+
+  .edu-card p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+
+  .stack-card {
+    margin-top: 2.5rem;
+    padding: 1.8rem;
+  }
+
+  .stack-card h2 {
+    margin: 0 0 1.25rem;
+  }
+
+  .stack-groups {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+
+  .stack-groups h3 {
+    margin: 0 0 0.75rem;
+    font-size: 1rem;
+    font-family: var(--font-mono);
+  }
+
+  .stack-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  @media (max-width: 860px) {
+    .about-grid,
+    .principles-grid,
+    .timeline-grid,
+    .edu-grid,
+    .stack-groups {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

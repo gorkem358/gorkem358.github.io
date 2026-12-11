@@ -1,0 +1,178 @@
+---
+import type { Locale } from '../i18n/config';
+import { getDictionary } from '../i18n/utils';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getDictionary(locale);
+
+const categories = Array.from(new Set(t.projects.items.map((p) => p.category)));
+---
+
+<section class="section">
+  <div class="container">
+    <span class="eyebrow">{t.projects.eyebrow}</span>
+    <h1 class="page-title">{t.projects.title}</h1>
+    <p class="page-subtitle">{t.projects.subtitle}</p>
+
+    <div class="filter-bar" role="tablist" data-project-filters>
+      <button type="button" class="filter-btn is-active" data-filter="all">
+        {t.projects.filterAll}
+      </button>
+      {
+        categories.map((cat) => (
+          <button type="button" class="filter-btn" data-filter={cat}>
+            {cat}
+          </button>
+        ))
+      }
+    </div>
+
+    <div class="projects-grid">
+      {
+        t.projects.items.map((project) => (
+          <article class="play-card project-card reveal" data-category={project.category}>
+            <div class="project-top">
+              <span class:list={['pill', `pill--${project.accent}`]}>{project.category}</span>
+              <span class="project-year">{project.year}</span>
+            </div>
+
+            <h2>{project.title}</h2>
+            <p>{project.description}</p>
+
+            <div class="project-tags">
+              {project.tags.map((tag) => <span class="tag">{tag}</span>)}
+            </div>
+
+            <div class="project-links">
+              {project.github && (
+                <a href={project.github} target="_blank" rel="noopener noreferrer" class="btn">
+                  {t.projects.viewCode} ↗
+                </a>
+              )}
+              {project.live && (
+                <a href={project.live} target="_blank" rel="noopener noreferrer" class="btn btn--primary">
+                  {t.projects.viewLive} ↗
+                </a>
+              )}
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  (function () {
+    const filterBar = document.querySelector('[data-project-filters]');
+    const cards = document.querySelectorAll('[data-category]');
+    if (!filterBar || !cards.length) return;
+
+    filterBar.querySelectorAll('[data-filter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const selected = btn.getAttribute('data-filter');
+        filterBar.querySelectorAll('[data-filter]').forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+
+        cards.forEach((card) => {
+          const cat = card.getAttribute('data-category');
+          const show = selected === 'all' || cat === selected;
+          card.toggleAttribute('hidden', !show);
+        });
+      });
+    });
+  })();
+</script>
+
+<style>
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin: 2rem 0 1.75rem;
+  }
+
+  .filter-btn {
+    padding: 0.5rem 1.05rem;
+    font-weight: 700;
+    font-size: 0.9rem;
+    border: 2px solid var(--border);
+    border-radius: 999px;
+    background: var(--bg-elevated);
+    box-shadow: 3px 3px 0 var(--shadow-color);
+    cursor: pointer;
+    transition: transform 0.2s var(--ease-spring), background-color 0.2s ease;
+  }
+
+  .filter-btn:hover {
+    transform: translateY(-2px);
+  }
+
+  .filter-btn.is-active {
+    background: var(--accent-yellow);
+    color: #18181b;
+  }
+
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+  }
+
+  .project-card {
+    display: flex;
+    flex-direction: column;
+    padding: 1.65rem;
+  }
+
+  .project-card[hidden] {
+    display: none;
+  }
+
+  .project-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+
+  .project-year {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  .project-card h2 {
+    margin: 0 0 0.65rem;
+    font-size: 1.35rem;
+  }
+
+  .project-card p {
+    margin: 0 0 1.25rem;
+    color: var(--text-muted);
+    flex: 1;
+  }
+
+  .project-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 1.35rem;
+  }
+
+  .project-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+  }
+
+  @media (max-width: 768px) {
+    .projects-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

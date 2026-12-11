@@ -1,0 +1,50 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getDictionary, getLocalizedPath } from '../i18n/utils';
+
+const locale = 'tr';
+const t = getDictionary(locale);
+---
+
+<BaseLayout
+  locale={locale}
+  title={t.meta.notFoundTitle}
+  description={t.meta.notFoundDescription}
+  noindex={true}
+>
+  <section class="section">
+    <div class="container">
+      <div class="play-card not-found-card">
+        <span class="not-found-code">{t.notFound.code}</span>
+        <h1 class="page-title">{t.notFound.title}</h1>
+        <p class="page-subtitle">{t.notFound.subtitle}</p>
+        <a href={getLocalizedPath('home', locale)} class="btn btn--primary" style="margin-top: 1.5rem;">
+          ← {t.notFound.backHome}
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found-card {
+    max-width: 640px;
+    margin-inline: auto;
+    padding: 2.5rem;
+    text-align: center;
+  }
+
+  .not-found-code {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 3rem;
+    font-weight: 900;
+    padding: 0.25rem 1rem;
+    margin-bottom: 1rem;
+    border: 2.5px solid var(--border);
+    border-radius: 16px;
+    background: var(--accent-pink);
+    color: #18181b;
+    box-shadow: 4px 4px 0 var(--shadow-color);
+  }
+</style>

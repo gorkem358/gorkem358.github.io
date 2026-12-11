@@ -1,0 +1,103 @@
+---
+import '../styles/global.css';
+import SEOHead, { type BreadcrumbItem } from '../components/SEOHead.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { LOCALE_META, type Locale, type RouteKey } from '../i18n/config';
+
+interface Props {
+  locale: Locale;
+  route?: RouteKey;
+  title: string;
+  description: string;
+  noindex?: boolean;
+  breadcrumbs?: BreadcrumbItem[];
+}
+
+const { locale, route, title, description, noindex, breadcrumbs } = Astro.props;
+const { dir } = LOCALE_META[locale];
+---
+
+<!doctype html>
+<html lang={locale} dir={dir}>
+  <head>
+    <SEOHead
+      locale={locale}
+      route={route}
+      title={title}
+      description={description}
+      noindex={noindex}
+      breadcrumbs={breadcrumbs}
+    />
+    <script is:inline>
+      (function () {
+        const stored = localStorage.getItem('theme');
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const theme = stored || (prefersDark ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+      })();
+    </script>
+  </head>
+  <body>
+    <Header locale={locale} currentRoute={route} />
+    <main>
+      <slot />
+    </main>
+    <Footer locale={locale} />
+
+    <script is:inline>
+      (function () {
+        const savedScroll = sessionStorage.getItem('lang-switch-scroll');
+        if (savedScroll !== null) {
+          sessionStorage.removeItem('lang-switch-scroll');
+          window.scrollTo({ top: Number(savedScroll), behavior: 'instant' });
+        }
+
+        const langSwitch = document.querySelector('[data-lang-switch]');
+        langSwitch?.addEventListener('click', () => {
+          sessionStorage.setItem('lang-switch-scroll', String(window.scrollY));
+        });
+
+        const themeBtn = document.querySelector('[data-theme-toggle]');
+        themeBtn?.addEventListener('click', () => {
+          const current = document.documentElement.getAttribute('data-theme');
+          const next = current === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          localStorage.setItem('theme', next);
+        });
+
+        const mobileBtn = document.querySelector('[data-mobile-toggle]');
+        const mobileNav = document.querySelector('[data-mobile-nav]');
+        mobileBtn?.addEventListener('click', () => {
+          if (!mobileNav) return;
+          const isHidden = mobileNav.hasAttribute('hidden');
+          if (isHidden) {
+            mobileNav.removeAttribute('hidden');
+            mobileBtn.setAttribute('aria-expanded', 'true');
+          } else {
+            mobileNav.setAttribute('hidden', '');
+            mobileBtn.setAttribute('aria-expanded', 'false');
+          }
+        });
+
+        const revealEls = document.querySelectorAll('.reveal');
+        if ('IntersectionObserver' in window && revealEls.length > 0) {
+          const observer = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  entry.target.classList.add('is-visible');
+                  observer.unobserve(entry.target);
+                }
+              });
+            },
+            { threshold: 0.1 }
+          );
+          revealEls.forEach((el) => observer.observe(el));
+        } else {
+          revealEls.forEach((el) => el.classList.add('is-visible'));
+        }
+      })();
+    </script>
+  </body>
+</html>

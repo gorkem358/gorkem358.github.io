@@ -1,0 +1,24 @@
+export const SITE = {
+  name: 'Arslan Görkem Şimşek',
+  shortName: 'Görkem',
+  domain: 'arslangorkemsimsek.com.tr',
+  url: 'https://arslangorkemsimsek.com.tr',
+  email: 'arslangorkemsimsek@gmail.com',
+  location: 'İzmir, Türkiye',
+  cvPath: '/ArslanGorkemSimsek.pdf',
+  social: {
+    github: 'https://github.com/gorkem358',
+    linkedin: 'https://www.linkedin.com/in/arslangorkemsimsek',
+  },
+  seo: {
+    ogImage: '/og-default.svg',
+    googleSiteVerification: '',
+  },
+  analytics: {
+    cloudflareBeaconToken: '',
+  },
+  contact: {
+    workerEndpoint: '',
+    turnstileSiteKey: '',
+  },
+} as const;

@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectsView from '../components/ProjectsView.astro';
+import { getCanonicalUrl, getDictionary } from '../i18n/utils';
+
+const locale = 'tr';
+const t = getDictionary(locale);
+const breadcrumbs = [
+  { name: t.breadcrumbs.home, url: getCanonicalUrl('home', locale) },
+  { name: t.nav.projects, url: getCanonicalUrl('projects', locale) },
+];
+---
+
+<BaseLayout
+  locale={locale}
+  route="projects"
+  title={t.meta.projectsTitle}
+  description={t.meta.projectsDescription}
+  breadcrumbs={breadcrumbs}
+>
+  <ProjectsView locale={locale} />
+</BaseLayout>

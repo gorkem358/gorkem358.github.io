@@ -1,0 +1,320 @@
+export const en = {
+  meta: {
+    siteTitle: 'Arslan Görkem Şimşek — Backend Developer',
+    defaultDescription:
+      'Personal website of Arslan Görkem Şimşek. PHP, Laravel, Ruby on Rails, payment systems, high-performance backend architectures, and coffee-fueled projects.',
+    homeTitle: 'Arslan Görkem Şimşek — Backend Developer',
+    homeDescription:
+      'Backend developer crafting payment systems, scalable APIs, and clean architectures. (And thanks to AI, we’re all full-stack now, right?)',
+    aboutTitle: 'About — Arslan Görkem Şimşek',
+    aboutDescription:
+      'My experience at PayTR, HotelRunner, Yonca Food, and agencies — plus my tech stack, education, and downloadable CV.',
+    projectsTitle: 'Projects — Arslan Görkem Şimşek',
+    projectsDescription:
+      'Web platforms including ATK Filo, backend architectures, and open-source tools I have built.',
+    gameTitle: 'Prove Yourself — Snake | Arslan Görkem Şimşek',
+    gameDescription:
+      'Play Snake with Arrow keys or WASD, collect coffee, and claim your spot on the global visitor leaderboard!',
+    contactTitle: 'Contact — Arslan Görkem Şimşek',
+    contactDescription:
+      'Got a project idea, collaboration, or just want to say hello? Send me a message directly.',
+    notFoundTitle: '404 — Lost Page | Arslan Görkem Şimşek',
+    notFoundDescription: 'The page you are looking for might be out getting coffee.',
+  },
+  nav: {
+    home: 'Home',
+    about: 'About',
+    projects: 'Projects',
+    game: 'Prove Yourself',
+    contact: 'Contact',
+    menuLabel: 'Toggle menu',
+    themeLabel: 'Toggle theme',
+    langLabel: 'Switch language',
+  },
+  hero: {
+    statusBadge: 'Based in İzmir • Open to cool ideas & coffee',
+    greeting: 'Hey, I’m',
+    name: 'Görkem',
+    rolePrefix: 'Technically a',
+    roleHighlight: 'Backend Developer',
+    roleSuffix: '— but thanks to AI, we’re all full-stack now, right? 😎',
+    wittyLines: [
+      'Technically a backend dev, but thanks to AI we’re all full-stack now, right?',
+      'Builds payment systems, drinks coffee, never tests in prod (jk).',
+      'Loses sleep when someone forgets a MySQL index.',
+      'PHP isn’t dead — it’s actually thriving. Fight me.',
+      'Squashes bugs before they get promoted to features.',
+    ],
+    ctaProjects: 'Explore Projects',
+    ctaContact: 'Say Hi',
+    ctaCv: 'Download CV (PDF)',
+  },
+  terminal: {
+    title: 'gorkem@izmir ~ zsh',
+    hint: 'Click or type a command: whoami, skills, coffee, joke, secret',
+    welcome: 'Welcome! Pick a command below or type one and hit Enter. (joke gives a fresh one each time!)',
+    placeholder: 'type a command...',
+    unknown: 'Command not found, but I respect the curiosity. Try: whoami, skills, coffee, joke, secret',
+    commands: {
+      whoami:
+        'Arslan Görkem Şimşek — Backend Developer from İzmir (physical POS backend services at PayTR). Honorary full-stack thanks to AI.',
+      skills:
+        'Backend: PHP / Laravel / Ruby on Rails / GraphQL • Data: MySQL / Redis / Elasticsearch / RabbitMQ • DevOps: Docker / AWS / Cloudflare',
+      coffee: 'Daily coffee counter: 3 cups down. POS terminals & APIs running at 100% uptime.',
+    },
+    secrets: [
+      'Secret badge unlocked! Confetti launched and your next SQL query just got 10x faster.',
+      'Easter egg found: 4 cups of filter coffee and 0 meetings were consumed to build this site.',
+      'Congrats! You just unlocked the "Fearless Friday Hotfix Deployer" title.',
+      'Fun fact: If Ctrl+Z worked in real life, we’d all be retired by now.',
+      'System notice: A secret Redis cache was just warmed up specifically for you.',
+      'İzmir bonus unlocked! +100 energy buff active for the next 24 hours.',
+      'Hidden achievement: Curious minds poking around terminals make the best engineers.',
+      'Warning: Keep hitting secret and AI will start writing full-stack code for you too.',
+    ],
+    jokes: [
+      'A programmer goes to the store: "Buy a loaf of bread, if they have eggs, get 6." Comes home with 6 loaves of bread.',
+      '"It works on my machine!" — "Great, then we’ll ship your machine to production."',
+      'Being a senior developer just means knowing what to Google faster than a junior. (Now includes prompt engineering.)',
+      'A SQL query walks into a bar, approaches two tables, and asks: "Mind if I join you?"',
+      'Backend dev writing frontend: "Does it work? Yes. Is the div centered? Please don’t look closely."',
+      'There are 10 types of people in the world: those who understand binary, and those who don’t.',
+      'Git commit history: 1) feat: initial setup 2) fix: tiny bug 3) fix: okay this time for real 4) asdfghjkl.',
+      'Clearing the cache is the developer version of "have you tried turning it off and on again?"',
+      'Ever since AI showed up, every developer casually claims "Yeah I’m full-stack" — myself included.',
+      'Developers who deploy to production on Fridays don’t need horror movies.',
+    ],
+  },
+  bento: {
+    projectsTitle: 'Featured Projects',
+    projectsAll: 'View all',
+    stackTitle: 'My Toolkit',
+    stackSubtitle: 'Technologies I enjoy using every day',
+    moodTitle: 'What I’m Up To',
+    moodItems: [
+      'Physical POS backend services, bank integrations & payment APIs at PayTR',
+      'Multilingual, high-SEO Laravel + Filament platforms (like ATK Filo)',
+      'Blazing-fast static websites with Astro & Cloudflare Workers',
+    ],
+    coffeeTitle: 'Coffee & Code Balance',
+    coffeeTodayLabel: 'Today',
+    coffeeTotalLabel: 'Total',
+    coffeeDesc: 'POS terminals & APIs running at 100% uptime.',
+    coffeeButton: '+1 Coffee',
+    coffeeReaction: 'Thanks! Performance +10%, sleepiness -50%.',
+    ctaTitle: 'Got an idea in mind?',
+    ctaSubtitle: 'Let’s build something fast, solid, and never boring. Drop a message.',
+    ctaButton: 'Get in Touch',
+  },
+  about: {
+    eyebrow: 'ABOUT ME',
+    title: 'Coding since high school, passionate about clean backend architectures.',
+    intro:
+      'Hi! I’m Arslan Görkem Şimşek, a Backend Developer based in İzmir, Turkey. Since graduating high school, I’ve been building projects at different scales while continuously learning and shipping. Payment systems, high-traffic APIs, database optimization, and AI-assisted modern web interfaces are my favorite playground.',
+    storyTitle: 'Short Story',
+    storyP1:
+      'I’m currently developing backend services for PayTR’s physical POS product — handling real-time card transactions, bank integrations, refund/reversal flows, settlement, and secure payment APIs. Previously, I worked on core Ruby on Rails services & API integrations at HotelRunner, internal CRM & Elasticsearch search at PayTR, B2B/IT systems at Yonca Food, and numerous client projects at Frontal Creative Agency.',
+    storyP2:
+      'I believe every project teaches us something new. As much as I care about database normalization, indexing, and clean architecture, I also love adding playful touches that make people smile.',
+    ctaCv: 'Download My CV (PDF)',
+    experienceTitle: 'Experience',
+    experiences: [
+      {
+        company: 'PayTR',
+        role: 'PHP Software Developer',
+        period: 'June 2025 — Present',
+        summary:
+          'Developing backend services for physical POS terminals: real-time card transactions, bank integrations, refund & reversal flows, settlement, and secure payment APIs.',
+        tags: ['Laravel', 'PHP', 'MySQL', 'Redis'],
+      },
+      {
+        company: 'HotelRunner',
+        role: 'Backend Engineer',
+        period: 'April 2024 — June 2025',
+        summary:
+          'Built new features on the company’s core platform and managed external API integrations.',
+        tags: ['Ruby on Rails', 'MySQL', 'RabbitMQ', 'Docker'],
+      },
+      {
+        company: 'PayTR',
+        role: 'PHP Software Developer',
+        period: 'March 2022 — April 2024',
+        summary:
+          'Developed and maintained internal CRM software, complex indexed SQL queries, a custom Elasticsearch search engine, and Resource APIs.',
+        tags: ['PHP', 'Laravel', 'MySQL', 'Redis', 'Elasticsearch'],
+      },
+      {
+        company: 'Yonca Food A.Ş.',
+        role: 'Information Technology Staff',
+        period: 'June 2019 — March 2022',
+        summary:
+          'Managed IT operations across 3 factories and headquarters; improved official websites and built a PHP/MySQL customer B2B solution.',
+        tags: ['PHP', 'MySQL', 'B2B', 'Active Directory'],
+      },
+      {
+        company: 'Frontal Creative Agency',
+        role: 'PHP Software Developer',
+        period: 'June 2016 — May 2018',
+        summary:
+          'Built Laravel control panels for B2B, B2C, CRM, and e-commerce projects, normalized MySQL databases, and set up VPS servers.',
+        tags: ['Laravel', 'AWS S3', 'MySQL', 'JavaScript'],
+      },
+      {
+        company: 'Efficient Light (UK — Erasmus+)',
+        role: 'Intern',
+        period: 'April 2016 — May 2016',
+        summary:
+          'Completed a 1-month Erasmus+ internship in the UK focusing on web QA testing and Magento e-commerce administration.',
+        tags: ['Magento', 'QA Testing', 'Erasmus+'],
+      },
+    ],
+    educationTitle: 'Education',
+    educations: [
+      {
+        school: 'Eskişehir Anadolu University',
+        degree: 'Bachelor of Management Information Systems',
+        period: '2020 — 2023',
+      },
+      {
+        school: 'Ege University Vocational School',
+        degree: 'Associate Degree in Computer Programming',
+        period: '2016 — 2018',
+      },
+      {
+        school: 'Gazeteci Çetin Altan Anatolian Technical High School',
+        degree: 'Information Technologies',
+        period: '2012 — 2016',
+      },
+    ],
+    principlesTitle: 'How I Work',
+    principles: [
+      {
+        title: 'Performance & Simplicity First',
+        desc: 'Proper indexes, clean queries, lean architecture. No room for unnecessary bloat.',
+      },
+      {
+        title: 'SOLID & Clean Code',
+        desc: 'Testable, well-structured codebases that future-me will actually thank me for.',
+      },
+      {
+        title: 'Technical SEO & Scalability',
+        desc: 'Backends that stay rock-solid under load and pages search engines genuinely understand.',
+      },
+      {
+        title: 'Playful Details',
+        desc: 'Serious engineering matters, yet interfaces don’t have to feel robotic.',
+      },
+    ],
+    stackTitle: 'Tech Stack',
+  },
+  projects: {
+    eyebrow: 'PROJECTS',
+    title: 'Things I’ve Built',
+    subtitle: 'Applications solving real problems, corporate web platforms, and fun side projects.',
+    filterAll: 'All',
+    viewCode: 'Code',
+    viewLive: 'Live',
+    items: [
+      {
+        title: 'ATK Filo — Car Rental Platform',
+        category: 'Full-Stack',
+        year: '2026',
+        description:
+          'Corporate car rental platform built with PHP 8.5, Laravel 13, and Filament v5 — featuring multilingual support (including RTL) and strong technical SEO.',
+        tags: ['Laravel 13', 'PHP 8.5', 'Filament v5', 'i18n & RTL', 'SEO'],
+        github: '',
+        live: 'https://atkfilo.com',
+        accent: 'mint',
+      },
+      {
+        title: 'arslangorkemsimsek.com.tr',
+        category: 'Web',
+        year: '2026',
+        description:
+          'My personal website built with Astro, TR/EN i18n, technical SEO, Cloudflare Worker + Resend mail service, and a playful bento UI.',
+        tags: ['Astro', 'TypeScript', 'Cloudflare Workers', 'SEO'],
+        github: 'https://github.com/gorkem358/gorkem358.github.io',
+        live: 'https://arslangorkemsimsek.com.tr',
+        accent: 'yellow',
+      },
+      {
+        title: 'Serverless Mail & Turnstile Gateway',
+        category: 'Infra',
+        year: '2026',
+        description:
+          'Cloudflare Worker gateway for static sites with honeypot, rate limiting, Turnstile verification, and localized auto-reply emails.',
+        tags: ['Cloudflare Workers', 'Resend', 'Turnstile', 'TypeScript'],
+        github: 'https://github.com/gorkem358/gorkem358.github.io',
+        live: '',
+        accent: 'pink',
+      },
+    ],
+  },
+  contact: {
+    eyebrow: 'CONTACT',
+    title: 'Say Hello!',
+    subtitle:
+      'Have a project, technical question, or just want to chat over virtual coffee? Fill out the form — it lands straight in my inbox via Cloudflare Worker + Resend.',
+    form: {
+      nameLabel: 'Your Name',
+      namePlaceholder: 'e.g. Jane Doe',
+      emailLabel: 'Email Address',
+      emailPlaceholder: 'you@example.com',
+      subjectLabel: 'Subject',
+      subjectPlaceholder: 'Project idea / Collaboration / Hello',
+      messageLabel: 'Message',
+      messagePlaceholder: 'Tell me what’s on your mind...',
+      submit: 'Send Message',
+      sending: 'Sending...',
+      success: 'Message received! I’ll get back to you soon — and I just dropped a confirmation email in your inbox too.',
+      errorGeneric: 'Something went wrong and the message couldn’t be sent. Please try again later or email me directly.',
+      errorNotConfigured: 'The contact worker endpoint isn’t connected yet. Feel free to reach out via email or LinkedIn for now.',
+      errorValidation: 'Please fill out all fields with valid information.',
+      turnstileRequired: 'Please complete the human verification check.',
+    },
+    directTitle: 'Direct Channels',
+    directSubtitle: 'Prefer skipping forms? Find me here:',
+  },
+  notFound: {
+    code: '404',
+    title: 'Oops! This page went out for coffee.',
+    subtitle: 'I couldn’t find that URL, but there’s still plenty of fun stuff back on the home page.',
+    backHome: 'Back to Home',
+  },
+  game: {
+    eyebrow: 'PROVE YOURSELF',
+    title: 'Snake: Coffee Hunt!',
+    subtitle:
+      'Steer with Arrow keys or WASD, grab the coffee, don’t bite your own tail, and beat the global high score across all visitors!',
+    score: 'Score',
+    best: 'Your Best',
+    globalBest: 'Global Record',
+    start: 'Start Game',
+    restart: 'Play Again',
+    pause: 'Pause',
+    resume: 'Resume',
+    controlsHint: 'Controls: Arrow Keys or W A S D • Space: Pause',
+    gameOverTitle: 'Bit Your Own Tail!',
+    nicknamePlaceholder: 'Nickname',
+    saveScore: 'Save Score',
+    savedMsg: 'Score saved!',
+    leaderboardTitle: 'Global Leaderboard (Top 10)',
+    leaderboardLocalNote: 'Once Cloudflare KV is connected, all visitors share this leaderboard (showing local scores for now).',
+    leaderboardEmpty: 'No scores yet. Set the first record!',
+    ranks: [
+      { min: 0, title: 'Intern Snake', comment: 'Just a warm-up, go for another round!' },
+      { min: 60, title: 'Junior Slitherer', comment: 'Not bad — you’re getting the hang of it!' },
+      { min: 140, title: 'Mid-Level Python', comment: 'Smooth moves, flowing like clean code!' },
+      { min: 240, title: 'Senior Anaconda', comment: 'Reflexes are on fire!' },
+      { min: 360, title: '10x Legendary Snake', comment: 'Nokia 3310 legend has returned!' },
+    ],
+  },
+  footer: {
+    builtWith: 'Built with good coffee, clean code, and zero boredom.',
+    rights: 'All rights reserved.',
+    downloadCv: 'CV (PDF)',
+  },
+  breadcrumbs: {
+    home: 'Home',
+  },
+} as const;

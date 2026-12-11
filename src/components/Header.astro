@@ -1,0 +1,248 @@
+---
+import { SITE } from '../config/site';
+import { LOCALE_META, type Locale, type RouteKey } from '../i18n/config';
+import { getAlternateLocale, getDictionary, getLocalizedPath } from '../i18n/utils';
+
+interface Props {
+  locale: Locale;
+  currentRoute?: RouteKey;
+}
+
+const { locale, currentRoute } = Astro.props;
+const t = getDictionary(locale);
+const altLocale = getAlternateLocale(locale);
+const switchHref = getLocalizedPath(currentRoute ?? 'home', altLocale);
+
+const navItems: { key: RouteKey; label: string; href: string }[] = [
+  { key: 'home', label: t.nav.home, href: getLocalizedPath('home', locale) },
+  { key: 'about', label: t.nav.about, href: getLocalizedPath('about', locale) },
+  { key: 'projects', label: t.nav.projects, href: getLocalizedPath('projects', locale) },
+  { key: 'game', label: t.nav.game, href: getLocalizedPath('game', locale) },
+  { key: 'contact', label: t.nav.contact, href: getLocalizedPath('contact', locale) },
+];
+---
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a href={getLocalizedPath('home', locale)} class="brand" aria-label={SITE.name}>
+      <span class="brand-badge">&lt;/&gt;</span>
+      <span class="brand-text">{SITE.shortName}</span>
+    </a>
+
+    <nav class="nav-desktop" aria-label="Primary">
+      {
+        navItems.map((item) => (
+          <a
+            href={item.href}
+            class:list={['nav-link', { 'is-active': currentRoute === item.key }]}
+            aria-current={currentRoute === item.key ? 'page' : undefined}
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="header-actions">
+      <a
+        href={switchHref}
+        class="action-pill lang-switch"
+        aria-label={t.nav.langLabel}
+        data-lang-switch
+      >
+        {LOCALE_META[altLocale].nativeName}
+      </a>
+
+      <button
+        type="button"
+        class="action-pill theme-toggle"
+        aria-label={t.nav.themeLabel}
+        data-theme-toggle
+      >
+        <span class="icon-sun" aria-hidden="true">☀️</span>
+        <span class="icon-moon" aria-hidden="true">🌙</span>
+      </button>
+
+      <button
+        type="button"
+        class="action-pill mobile-menu-btn"
+        aria-label={t.nav.menuLabel}
+        aria-expanded="false"
+        data-mobile-toggle
+      >
+        <span aria-hidden="true">☰</span>
+      </button>
+    </div>
+  </div>
+
+  <nav class="nav-mobile container" data-mobile-nav hidden>
+    {
+      navItems.map((item) => (
+        <a
+          href={item.href}
+          class:list={['nav-mobile-link', { 'is-active': currentRoute === item.key }]}
+        >
+          {item.label}
+        </a>
+      ))
+    }
+  </nav>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    padding-block: 0.9rem;
+    backdrop-filter: blur(12px);
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    border-bottom: 2px solid var(--border-soft);
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-weight: 900;
+    font-size: 1.1rem;
+    letter-spacing: -0.02em;
+  }
+
+  .brand-badge {
+    display: inline-grid;
+    place-items: center;
+    padding: 0.25rem 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    background: var(--accent-yellow);
+    color: #18181b;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    box-shadow: 3px 3px 0 var(--shadow-color);
+    transition: transform 0.25s var(--ease-spring);
+  }
+
+  .brand:hover .brand-badge {
+    transform: rotate(-8deg) scale(1.08);
+  }
+
+  .nav-desktop {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.3rem;
+    background: var(--bg-elevated);
+    border: 2px solid var(--border);
+    border-radius: 999px;
+    box-shadow: 3px 3px 0 var(--shadow-color);
+  }
+
+  .nav-link {
+    padding: 0.42rem 0.95rem;
+    font-size: 0.9rem;
+    font-weight: 700;
+    border-radius: 999px;
+    transition: background-color 0.2s ease, transform 0.2s var(--ease-spring);
+  }
+
+  .nav-link:hover {
+    background: var(--bg-muted);
+    transform: translateY(-1px);
+  }
+
+  .nav-link.is-active {
+    background: var(--accent-yellow);
+    color: #18181b;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .action-pill {
+    display: inline-grid;
+    place-items: center;
+    min-width: 40px;
+    height: 40px;
+    padding-inline: 0.7rem;
+    font-size: 0.85rem;
+    font-weight: 800;
+    background: var(--bg-elevated);
+    border: 2px solid var(--border);
+    border-radius: 999px;
+    box-shadow: 3px 3px 0 var(--shadow-color);
+    cursor: pointer;
+    transition: transform 0.22s var(--ease-spring), box-shadow 0.22s var(--ease-spring);
+  }
+
+  .action-pill:hover {
+    transform: translate(-1.5px, -1.5px);
+    box-shadow: 4.5px 4.5px 0 var(--shadow-color);
+  }
+
+  .lang-switch {
+    font-family: var(--font-mono);
+    background: var(--accent-sky);
+    color: #18181b;
+  }
+
+  .theme-toggle .icon-sun {
+    display: none;
+  }
+
+  :global([data-theme='dark']) .theme-toggle .icon-sun {
+    display: inline;
+  }
+
+  :global([data-theme='dark']) .theme-toggle .icon-moon {
+    display: none;
+  }
+
+  .mobile-menu-btn {
+    display: none;
+  }
+
+  .nav-mobile {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding-top: 0.9rem;
+  }
+
+  .nav-mobile[hidden] {
+    display: none;
+  }
+
+  .nav-mobile-link {
+    padding: 0.75rem 1rem;
+    font-weight: 700;
+    background: var(--bg-elevated);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 3px 3px 0 var(--shadow-color);
+  }
+
+  .nav-mobile-link.is-active {
+    background: var(--accent-yellow);
+    color: #18181b;
+  }
+
+  @media (max-width: 768px) {
+    .nav-desktop {
+      display: none;
+    }
+    .mobile-menu-btn {
+      display: inline-grid;
+    }
+  }
+</style>

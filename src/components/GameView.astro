@@ -1,0 +1,706 @@
+---
+import { SITE } from '../config/site';
+import type { Locale } from '../i18n/config';
+import { getDictionary } from '../i18n/utils';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getDictionary(locale);
+const workerBase: string = SITE.contact.workerEndpoint;
+const leaderboardEndpoint = workerBase ? `${workerBase.replace(/\/$/, '')}/leaderboard` : '';
+---
+
+<section class="section">
+  <div class="container">
+    <span class="eyebrow">{t.game.eyebrow}</span>
+    <h1 class="page-title">{t.game.title}</h1>
+    <p class="page-subtitle">{t.game.subtitle}</p>
+
+    <div class="game-layout">
+      <div
+        class="play-card play-card--static snake-card"
+        data-snake-game
+        data-endpoint={leaderboardEndpoint}
+        data-ranks={JSON.stringify(t.game.ranks)}
+        data-start-label={t.game.start}
+        data-restart-label={t.game.restart}
+        data-pause-label={t.game.pause}
+        data-resume-label={t.game.resume}
+        data-saved-msg={t.game.savedMsg}
+        data-empty-msg={t.game.leaderboardEmpty}
+      >
+        <div class="hud">
+          <div class="hud-stat">
+            <span class="hud-label">{t.game.score}</span>
+            <span class="hud-val" data-score>0</span>
+          </div>
+          <div class="hud-stat">
+            <span class="hud-label">{t.game.best}</span>
+            <span class="hud-val" data-best>0</span>
+          </div>
+          <div class="hud-stat">
+            <span class="hud-label">{t.game.globalBest}</span>
+            <span class="hud-val" data-global-best>—</span>
+          </div>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas width="420" height="420" class="snake-canvas" data-canvas></canvas>
+
+          <div class="overlay" data-overlay>
+            <p class="overlay-title" data-overlay-title>{t.game.title}</p>
+            <p class="overlay-sub" data-overlay-sub>{t.game.controlsHint}</p>
+
+            <form class="save-form" data-save-form hidden>
+              <input
+                type="text"
+                name="nickname"
+                maxlength="16"
+                required
+                placeholder={t.game.nicknamePlaceholder}
+                class="nick-input"
+                data-nick-input
+              />
+              <button type="submit" class="btn btn--sky" data-save-btn>
+                {t.game.saveScore}
+              </button>
+            </form>
+            <p class="save-msg" data-save-msg hidden></p>
+
+            <button type="button" class="btn btn--primary" data-start-btn>
+              {t.game.start} ▶
+            </button>
+          </div>
+        </div>
+
+        <div class="controls-bar">
+          <p class="controls-hint">{t.game.controlsHint}</p>
+          <button type="button" class="btn" data-pause-btn disabled>
+            {t.game.pause}
+          </button>
+        </div>
+
+        <div class="dpad" aria-label="Touch controls">
+          <button type="button" class="dpad-btn dpad-up" data-dir="up" aria-label="Up">↑</button>
+          <button type="button" class="dpad-btn dpad-left" data-dir="left" aria-label="Left">←</button>
+          <button type="button" class="dpad-btn dpad-down" data-dir="down" aria-label="Down">↓</button>
+          <button type="button" class="dpad-btn dpad-right" data-dir="right" aria-label="Right">→</button>
+        </div>
+      </div>
+
+      <aside class="play-card leaderboard-card">
+        <div class="lb-head">
+          <h2>🏆 {t.game.leaderboardTitle}</h2>
+        </div>
+
+        {
+          !leaderboardEndpoint && (
+            <p class="lb-note">{t.game.leaderboardLocalNote}</p>
+          )
+        }
+
+        <ol class="lb-list" data-leaderboard-list>
+          <li class="lb-empty">{t.game.leaderboardEmpty}</li>
+        </ol>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  (function () {
+    const root = document.querySelector('[data-snake-game]');
+    if (!root) return;
+
+    const canvas = root.querySelector('[data-canvas]');
+    const ctx = canvas?.getContext('2d');
+    if (!canvas || !ctx) return;
+
+    const scoreEl = root.querySelector('[data-score]');
+    const bestEl = root.querySelector('[data-best]');
+    const globalBestEl = root.querySelector('[data-global-best]');
+    const overlay = root.querySelector('[data-overlay]');
+    const overlayTitle = root.querySelector('[data-overlay-title]');
+    const overlaySub = root.querySelector('[data-overlay-sub]');
+    const startBtn = root.querySelector('[data-start-btn]');
+    const pauseBtn = root.querySelector('[data-pause-btn]');
+    const saveForm = root.querySelector('[data-save-form]');
+    const nickInput = root.querySelector('[data-nick-input]');
+    const saveBtn = root.querySelector('[data-save-btn]');
+    const saveMsg = root.querySelector('[data-save-msg]');
+    const lbList = document.querySelector('[data-leaderboard-list]');
+
+    const endpoint = root.dataset.endpoint || '';
+    const ranks = JSON.parse(root.dataset.ranks || '[]');
+    const restartLabel = root.dataset.restartLabel || 'Play Again';
+    const pauseLabel = root.dataset.pauseLabel || 'Pause';
+    const resumeLabel = root.dataset.resumeLabel || 'Resume';
+    const savedMsg = root.dataset.savedMsg || 'Saved!';
+    const emptyMsg = root.dataset.emptyMsg || 'No scores yet.';
+
+    const BEST_KEY = 'snake-best-score';
+    const LOCAL_LB_KEY = 'snake-local-leaderboard';
+    const NICK_KEY = 'snake-nickname';
+
+    const GRID = 20;
+    const TILE = canvas.width / GRID;
+
+    let bestScore = Number(localStorage.getItem(BEST_KEY) || '0');
+    if (bestEl) bestEl.textContent = String(bestScore);
+    if (nickInput) nickInput.value = localStorage.getItem(NICK_KEY) || '';
+
+    let snake = [];
+    let dir = { x: 1, y: 0 };
+    let nextDir = { x: 1, y: 0 };
+    let food = { x: 10, y: 10, bonus: false };
+    let score = 0;
+    let running = false;
+    let paused = false;
+    let loopId = null;
+
+    function fireConfetti() {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const colors = ['#facc15', '#38bdf8', '#f472b6', '#34d399', '#a78bfa'];
+      const rect = canvas.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      for (let i = 0; i < 28; i++) {
+        const piece = document.createElement('span');
+        piece.className = 'confetti-piece';
+        piece.style.left = `${cx}px`;
+        piece.style.top = `${cy}px`;
+        piece.style.background = colors[i % colors.length];
+        const angle = (Math.PI * 2 * i) / 28 + (Math.random() - 0.5) * 0.4;
+        const distance = 70 + Math.random() * 130;
+        piece.style.setProperty('--tx', `${Math.cos(angle) * distance}px`);
+        piece.style.setProperty('--ty', `${Math.sin(angle) * distance - 40}px`);
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 1250);
+      }
+    }
+
+    function renderLeaderboard(entries) {
+      if (!lbList) return;
+      if (!entries || entries.length === 0) {
+        lbList.innerHTML = `<li class="lb-empty">${emptyMsg}</li>`;
+        if (globalBestEl) globalBestEl.textContent = bestScore > 0 ? String(bestScore) : '—';
+        return;
+      }
+
+      if (globalBestEl) globalBestEl.textContent = String(entries[0].score);
+      lbList.innerHTML = '';
+      entries.slice(0, 10).forEach((entry, idx) => {
+        const li = document.createElement('li');
+        li.className = 'lb-item';
+        const rankSpan = document.createElement('span');
+        rankSpan.className = 'lb-rank';
+        rankSpan.textContent = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'lb-name';
+        nameSpan.textContent = entry.name;
+        const scoreSpan = document.createElement('span');
+        scoreSpan.className = 'lb-score';
+        scoreSpan.textContent = String(entry.score);
+        li.append(rankSpan, nameSpan, scoreSpan);
+        lbList.appendChild(li);
+      });
+    }
+
+    async function loadLeaderboard() {
+      if (endpoint) {
+        try {
+          const res = await fetch(endpoint);
+          if (res.ok) {
+            const data = await res.json();
+            renderLeaderboard(data.scores || []);
+            return;
+          }
+        } catch {
+          // fallback to local
+        }
+      }
+      const local = JSON.parse(localStorage.getItem(LOCAL_LB_KEY) || '[]');
+      renderLeaderboard(local);
+    }
+
+    async function submitScore(nickname, finalScore) {
+      const cleanName = nickname.trim().slice(0, 16) || 'Anon';
+      localStorage.setItem(NICK_KEY, cleanName);
+
+      if (endpoint) {
+        try {
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: cleanName, score: finalScore }),
+          });
+          if (res.ok) {
+            const data = await res.json();
+            renderLeaderboard(data.scores || []);
+            return true;
+          }
+        } catch {
+          // fallback to local
+        }
+      }
+
+      const local = JSON.parse(localStorage.getItem(LOCAL_LB_KEY) || '[]');
+      local.push({ name: cleanName, score: finalScore });
+      local.sort((a, b) => b.score - a.score);
+      const top = local.slice(0, 10);
+      localStorage.setItem(LOCAL_LB_KEY, JSON.stringify(top));
+      renderLeaderboard(top);
+      return true;
+    }
+
+    function spawnFood() {
+      const occupied = new Set(snake.map((s) => `${s.x},${s.y}`));
+      const free = [];
+      for (let x = 0; x < GRID; x++) {
+        for (let y = 0; y < GRID; y++) {
+          if (!occupied.has(`${x},${y}`)) free.push({ x, y });
+        }
+      }
+      if (!free.length) return;
+      const pick = free[Math.floor(Math.random() * free.length)];
+      food = { x: pick.x, y: pick.y, bonus: Math.random() < 0.18 };
+    }
+
+    function draw() {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      ctx.fillStyle = isDark ? '#14141a' : '#faf6ee';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.05)' : 'rgba(24,24,27,0.06)';
+      ctx.lineWidth = 1;
+      for (let i = 1; i < GRID; i++) {
+        ctx.beginPath();
+        ctx.moveTo(i * TILE, 0);
+        ctx.lineTo(i * TILE, canvas.height);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(0, i * TILE);
+        ctx.lineTo(canvas.width, i * TILE);
+        ctx.stroke();
+      }
+
+      // Draw food
+      ctx.fillStyle = food.bonus ? '#f472b6' : '#facc15';
+      ctx.beginPath();
+      ctx.roundRect(food.x * TILE + 2, food.y * TILE + 2, TILE - 4, TILE - 4, 6);
+      ctx.fill();
+      ctx.font = `${Math.floor(TILE * 0.72)}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(food.bonus ? '⚡' : '☕', food.x * TILE + TILE / 2, food.y * TILE + TILE / 2 + 1);
+
+      // Draw snake
+      snake.forEach((seg, idx) => {
+        ctx.fillStyle = idx === 0 ? '#38bdf8' : idx % 2 === 0 ? '#34d399' : '#10b981';
+        ctx.strokeStyle = isDark ? '#111115' : '#18181b';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(seg.x * TILE + 1.5, seg.y * TILE + 1.5, TILE - 3, TILE - 3, idx === 0 ? 7 : 5);
+        ctx.fill();
+        ctx.stroke();
+      });
+    }
+
+    function gameOver() {
+      running = false;
+      paused = false;
+      if (loopId) clearTimeout(loopId);
+      if (pauseBtn) {
+        pauseBtn.disabled = true;
+        pauseBtn.textContent = pauseLabel;
+      }
+
+      if (score > bestScore) {
+        bestScore = score;
+        localStorage.setItem(BEST_KEY, String(bestScore));
+        if (bestEl) bestEl.textContent = String(bestScore);
+      }
+
+      let earned = ranks[0];
+      for (const r of ranks) {
+        if (score >= r.min) earned = r;
+      }
+
+      if (overlayTitle && earned) overlayTitle.textContent = `${earned.title} (${score})`;
+      if (overlaySub && earned) overlaySub.textContent = earned.comment;
+      if (saveForm) saveForm.hidden = score <= 0;
+      if (saveMsg) saveMsg.hidden = true;
+      if (saveBtn) saveBtn.disabled = false;
+      if (startBtn) startBtn.textContent = `${restartLabel} ↻`;
+      if (overlay) overlay.hidden = false;
+
+      if (score >= 140) fireConfetti();
+    }
+
+    function step() {
+      if (!running || paused) return;
+
+      dir = nextDir;
+      const head = {
+        x: (snake[0].x + dir.x + GRID) % GRID,
+        y: (snake[0].y + dir.y + GRID) % GRID,
+      };
+
+      const hitSelf = snake.some((s) => s.x === head.x && s.y === head.y);
+      if (hitSelf) {
+        gameOver();
+        return;
+      }
+
+      snake.unshift(head);
+
+      if (head.x === food.x && head.y === food.y) {
+        score += food.bonus ? 30 : 10;
+        if (scoreEl) scoreEl.textContent = String(score);
+        spawnFood();
+      } else {
+        snake.pop();
+      }
+
+      draw();
+      const delay = Math.max(68, 135 - Math.floor(score / 30) * 5);
+      loopId = setTimeout(step, delay);
+    }
+
+    function startGame() {
+      snake = [
+        { x: 10, y: 10 },
+        { x: 9, y: 10 },
+        { x: 8, y: 10 },
+      ];
+      dir = { x: 1, y: 0 };
+      nextDir = { x: 1, y: 0 };
+      score = 0;
+      running = true;
+      paused = false;
+      if (scoreEl) scoreEl.textContent = '0';
+      if (overlay) overlay.hidden = true;
+      if (pauseBtn) {
+        pauseBtn.disabled = false;
+        pauseBtn.textContent = pauseLabel;
+      }
+      spawnFood();
+      draw();
+      if (loopId) clearTimeout(loopId);
+      loopId = setTimeout(step, 130);
+    }
+
+    function setDirection(name) {
+      if (!running || paused) return;
+      if (name === 'up' && dir.y !== 1) nextDir = { x: 0, y: -1 };
+      if (name === 'down' && dir.y !== -1) nextDir = { x: 0, y: 1 };
+      if (name === 'left' && dir.x !== 1) nextDir = { x: -1, y: 0 };
+      if (name === 'right' && dir.x !== -1) nextDir = { x: 1, y: 0 };
+    }
+
+    function togglePause() {
+      if (!running) return;
+      paused = !paused;
+      if (pauseBtn) pauseBtn.textContent = paused ? resumeLabel : pauseLabel;
+      if (!paused) step();
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (document.activeElement === nickInput) return;
+      const key = e.key.toLowerCase();
+      if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(key) && running) {
+        e.preventDefault();
+      }
+      if (key === 'arrowup' || key === 'w') setDirection('up');
+      else if (key === 'arrowdown' || key === 's') setDirection('down');
+      else if (key === 'arrowleft' || key === 'a') setDirection('left');
+      else if (key === 'arrowright' || key === 'd') setDirection('right');
+      else if (key === ' ' && running) togglePause();
+    });
+
+    root.querySelectorAll('[data-dir]').forEach((btn) => {
+      btn.addEventListener('click', () => setDirection(btn.getAttribute('data-dir')));
+    });
+
+    startBtn?.addEventListener('click', startGame);
+    pauseBtn?.addEventListener('click', togglePause);
+
+    saveForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!nickInput || !saveBtn) return;
+      saveBtn.disabled = true;
+      await submitScore(nickInput.value, score);
+      saveForm.hidden = true;
+      if (saveMsg) {
+        saveMsg.textContent = savedMsg;
+        saveMsg.hidden = false;
+      }
+    });
+
+    // Initial board render + leaderboard load
+    snake = [
+      { x: 10, y: 10 },
+      { x: 9, y: 10 },
+      { x: 8, y: 10 },
+    ];
+    draw();
+    loadLeaderboard();
+  })();
+</script>
+
+<style>
+  .game-layout {
+    display: grid;
+    grid-template-columns: 1.25fr 0.85fr;
+    gap: 1.5rem;
+    margin-top: 2rem;
+    align-items: start;
+  }
+
+  .snake-card {
+    padding: 1.5rem;
+  }
+
+  .hud {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.75rem;
+    margin-bottom: 1.15rem;
+  }
+
+  .hud-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.6rem;
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    background: var(--bg-muted);
+  }
+
+  .hud-label {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: var(--text-muted);
+  }
+
+  .hud-val {
+    font-family: var(--font-mono);
+    font-size: 1.3rem;
+    font-weight: 900;
+  }
+
+  .canvas-wrap {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    margin-inline: auto;
+    border: 2.5px solid var(--border);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 5px 5px 0 var(--shadow-color);
+  }
+
+  .snake-canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+  }
+
+  .overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.8rem;
+    padding: 1.5rem;
+    text-align: center;
+    background: color-mix(in srgb, var(--bg-elevated) 90%, transparent);
+    backdrop-filter: blur(6px);
+  }
+
+  .overlay[hidden] {
+    display: none;
+  }
+
+  .overlay-title {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 900;
+  }
+
+  .overlay-sub {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    max-width: 32ch;
+  }
+
+  .save-form {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+  }
+
+  .save-form[hidden] {
+    display: none;
+  }
+
+  .nick-input {
+    padding: 0.6rem 0.85rem;
+    font-size: 0.9rem;
+    font-weight: 700;
+    border: 2px solid var(--border);
+    border-radius: 999px;
+    background: var(--bg-elevated);
+    outline: none;
+    width: 180px;
+  }
+
+  .save-msg {
+    margin: 0;
+    font-weight: 800;
+    color: #059669;
+  }
+
+  .controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 1.15rem;
+  }
+
+  .controls-hint {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  .dpad {
+    display: none;
+    grid-template-columns: repeat(3, 56px);
+    grid-template-rows: repeat(2, 52px);
+    gap: 0.45rem;
+    justify-content: center;
+    margin-top: 1.1rem;
+  }
+
+  .dpad-btn {
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg-muted);
+    font-size: 1.25rem;
+    font-weight: 900;
+    box-shadow: 3px 3px 0 var(--shadow-color);
+    cursor: pointer;
+  }
+
+  .dpad-up {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .dpad-left {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .dpad-down {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .dpad-right {
+    grid-column: 3;
+    grid-row: 2;
+  }
+
+  .leaderboard-card {
+    padding: 1.5rem;
+  }
+
+  .lb-head h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.25rem;
+  }
+
+  .lb-note {
+    margin: 0 0 1rem;
+    padding: 0.65rem 0.85rem;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    border: 1.5px dashed var(--border-soft);
+    border-radius: 12px;
+    background: var(--bg-muted);
+  }
+
+  .lb-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .lb-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.6rem 0.85rem;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg-muted);
+    font-weight: 700;
+  }
+
+  .lb-rank {
+    font-family: var(--font-mono);
+    min-width: 2rem;
+  }
+
+  .lb-name {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .lb-score {
+    font-family: var(--font-mono);
+    font-weight: 900;
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    background: var(--accent-yellow);
+    color: #18181b;
+  }
+
+  .lb-empty {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    text-align: center;
+    padding: 1rem 0;
+  }
+
+  @media (max-width: 860px) {
+    .game-layout {
+      grid-template-columns: 1fr;
+    }
+    .dpad {
+      display: grid;
+    }
+  }
+</style>

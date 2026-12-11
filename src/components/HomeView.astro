@@ -1,0 +1,808 @@
+---
+import { SITE } from '../config/site';
+import type { Locale } from '../i18n/config';
+import { getDictionary, getLocalizedPath } from '../i18n/utils';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getDictionary(locale);
+
+const techStack = [
+  'PHP',
+  'Laravel',
+  'Ruby on Rails',
+  'MySQL',
+  'Redis',
+  'Elasticsearch',
+  'RabbitMQ',
+  'GraphQL',
+  'Docker',
+  'Astro',
+  'TypeScript',
+  'Cloudflare Workers',
+];
+const workerBase: string = SITE.contact.workerEndpoint;
+const coffeeEndpoint = workerBase ? `${workerBase.replace(/\/$/, '')}/coffee` : '';
+const terminalCommands = [...Object.keys(t.terminal.commands), 'joke', 'secret'];
+---
+
+<section class="hero section">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <div class="pill">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>{t.hero.statusBadge}</span>
+      </div>
+
+      <h1 class="hero-title">
+        {t.hero.greeting}
+        <span class="hero-name">{t.hero.name}</span>
+        <span class="wave" aria-hidden="true">👋</span>
+      </h1>
+
+      <p class="hero-role">
+        {t.hero.rolePrefix}
+        <span class="highlight">{t.hero.roleHighlight}</span>
+        {t.hero.roleSuffix}
+      </p>
+
+      <button
+        type="button"
+        class="witty-box play-card"
+        data-witty-rotator
+        data-lines={JSON.stringify(t.hero.wittyLines)}
+        title="Click for another one"
+      >
+        <span class="witty-spark" aria-hidden="true">⚡</span>
+        <span data-witty-text>{t.hero.wittyLines[0]}</span>
+      </button>
+
+      <div class="hero-actions">
+        <a href={getLocalizedPath('projects', locale)} class="btn btn--primary">
+          {t.hero.ctaProjects} →
+        </a>
+        <a href={SITE.cvPath} download="ArslanGorkemSimsek-CV.pdf" class="btn btn--sky">
+          {t.hero.ctaCv} ↓
+        </a>
+        <a href={getLocalizedPath('contact', locale)} class="btn">
+          {t.hero.ctaContact}
+        </a>
+      </div>
+    </div>
+
+    <div class="terminal-wrap">
+      <div
+        class="terminal play-card play-card--static"
+        data-terminal
+        data-commands={JSON.stringify(t.terminal.commands)}
+        data-jokes={JSON.stringify(t.terminal.jokes)}
+        data-secrets={JSON.stringify(t.terminal.secrets)}
+        data-unknown={t.terminal.unknown}
+      >
+        <div class="terminal-bar">
+          <div class="terminal-dots" aria-hidden="true">
+            <span class="dot dot--red"></span>
+            <span class="dot dot--yellow"></span>
+            <span class="dot dot--green"></span>
+          </div>
+          <span class="terminal-title">{t.terminal.title}</span>
+        </div>
+
+        <div class="terminal-body" data-terminal-output>
+          <p class="term-line term-line--muted">{t.terminal.welcome}</p>
+        </div>
+
+        <div class="terminal-chips">
+          {
+            terminalCommands.map((cmd) => (
+              <button type="button" class="term-chip" data-term-cmd={cmd}>
+                {cmd}
+              </button>
+            ))
+          }
+        </div>
+
+        <form class="terminal-form" data-terminal-form>
+          <span class="term-prompt" aria-hidden="true">$</span>
+          <input
+            type="text"
+            class="term-input"
+            placeholder={t.terminal.placeholder}
+            autocomplete="off"
+            aria-label={t.terminal.placeholder}
+            data-terminal-input
+          />
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container bento-grid">
+    <div class="play-card bento-item bento-projects reveal">
+      <div class="bento-head">
+        <h2>{t.bento.projectsTitle}</h2>
+        <a href={getLocalizedPath('projects', locale)} class="bento-more">
+          {t.bento.projectsAll} →
+        </a>
+      </div>
+
+      <div class="mini-projects">
+        {
+          t.projects.items.slice(0, 3).map((project) => (
+            <article class="mini-project">
+              <div class="mini-project-top">
+                <span class:list={['pill', `pill--${project.accent}`]}>{project.category}</span>
+                <span class="mini-year">{project.year}</span>
+              </div>
+              <h3>{project.title}</h3>
+              <p>{project.description}</p>
+              <div class="mini-tags">
+                {project.tags.slice(0, 3).map((tag) => <span class="tag">{tag}</span>)}
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="play-card bento-item bento-mood reveal">
+      <h2>{t.bento.moodTitle}</h2>
+      <ul class="mood-list">
+        {t.bento.moodItems.map((item) => <li>{item}</li>)}
+      </ul>
+    </div>
+
+    <div
+      class="play-card bento-item bento-coffee reveal"
+      data-coffee-widget
+      data-coffee-endpoint={coffeeEndpoint}
+      data-reaction={t.bento.coffeeReaction}
+    >
+      <div class="coffee-top">
+        <h2>{t.bento.coffeeTitle}</h2>
+      </div>
+      <div class="coffee-stats">
+        <div class="coffee-stat">
+          <span class="coffee-stat-label">{t.bento.coffeeTodayLabel}</span>
+          <span class="coffee-count" data-coffee-today>☕ 0</span>
+        </div>
+        <div class="coffee-stat">
+          <span class="coffee-stat-label">{t.bento.coffeeTotalLabel}</span>
+          <span class="coffee-count coffee-count--total" data-coffee-total>☕ 0</span>
+        </div>
+      </div>
+      <p class="coffee-msg" data-coffee-msg>{t.bento.coffeeDesc}</p>
+      <button type="button" class="btn btn--pink coffee-btn" data-coffee-btn>
+        {t.bento.coffeeButton}
+      </button>
+    </div>
+
+    <div class="play-card bento-item bento-stack reveal">
+      <h2>{t.bento.stackTitle}</h2>
+      <p class="stack-sub">{t.bento.stackSubtitle}</p>
+      <div class="stack-pills">
+        {techStack.map((item) => <span class="stack-pill">{item}</span>)}
+      </div>
+    </div>
+
+    <div class="play-card bento-item bento-cta reveal">
+      <div>
+        <h2>{t.bento.ctaTitle}</h2>
+        <p>{t.bento.ctaSubtitle}</p>
+      </div>
+      <a href={getLocalizedPath('contact', locale)} class="btn btn--primary">
+        {t.bento.ctaButton} →
+      </a>
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  (function () {
+    function launchConfetti(originX, originY) {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const colors = ['#facc15', '#38bdf8', '#f472b6', '#34d399', '#a78bfa'];
+      for (let i = 0; i < 24; i++) {
+        const piece = document.createElement('span');
+        piece.className = 'confetti-piece';
+        piece.style.left = `${originX}px`;
+        piece.style.top = `${originY}px`;
+        piece.style.background = colors[i % colors.length];
+        const angle = (Math.PI * 2 * i) / 24 + (Math.random() - 0.5) * 0.4;
+        const distance = 60 + Math.random() * 110;
+        piece.style.setProperty('--tx', `${Math.cos(angle) * distance}px`);
+        piece.style.setProperty('--ty', `${Math.sin(angle) * distance - 40}px`);
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 1250);
+      }
+    }
+
+    const rotator = document.querySelector('[data-witty-rotator]');
+    const wittyText = document.querySelector('[data-witty-text]');
+    if (rotator && wittyText) {
+      const lines = JSON.parse(rotator.getAttribute('data-lines') || '[]');
+      let idx = 0;
+      const nextLine = () => {
+        if (!lines.length) return;
+        idx = (idx + 1) % lines.length;
+        wittyText.textContent = lines[idx];
+      };
+      rotator.addEventListener('click', nextLine);
+      setInterval(nextLine, 5500);
+    }
+
+    const terminal = document.querySelector('[data-terminal]');
+    if (terminal) {
+      const commands = JSON.parse(terminal.getAttribute('data-commands') || '{}');
+      const jokes = JSON.parse(terminal.getAttribute('data-jokes') || '[]');
+      const secrets = JSON.parse(terminal.getAttribute('data-secrets') || '[]');
+      const unknown = terminal.getAttribute('data-unknown') || '';
+      const output = terminal.querySelector('[data-terminal-output]');
+      const form = terminal.querySelector('[data-terminal-form]');
+      const input = terminal.querySelector('[data-terminal-input]');
+      let lastJokeIdx = -1;
+      let lastSecretIdx = -1;
+
+      const pickRandom = (list, lastIdx) => {
+        if (!list.length) return { text: unknown, idx: -1 };
+        let nextIdx = Math.floor(Math.random() * list.length);
+        if (list.length > 1 && nextIdx === lastIdx) {
+          nextIdx = (nextIdx + 1) % list.length;
+        }
+        return { text: list[nextIdx], idx: nextIdx };
+      };
+
+      const runCommand = (raw, triggerEl) => {
+        const cmd = raw.trim().toLowerCase();
+        if (!cmd || !output) return;
+
+        const cmdLine = document.createElement('p');
+        cmdLine.className = 'term-line term-line--cmd';
+        cmdLine.textContent = `$ ${cmd}`;
+        output.appendChild(cmdLine);
+
+        const resLine = document.createElement('p');
+        resLine.className = 'term-line';
+        if (cmd === 'joke') {
+          const picked = pickRandom(jokes, lastJokeIdx);
+          lastJokeIdx = picked.idx;
+          resLine.textContent = picked.text;
+        } else if (cmd === 'secret') {
+          const picked = pickRandom(secrets, lastSecretIdx);
+          lastSecretIdx = picked.idx;
+          resLine.textContent = picked.text;
+        } else {
+          resLine.textContent = commands[cmd] || unknown;
+        }
+        output.appendChild(resLine);
+
+        output.scrollTop = output.scrollHeight;
+
+        if (cmd === 'secret') {
+          const rect = (triggerEl || terminal).getBoundingClientRect();
+          launchConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2);
+        }
+      };
+
+      terminal.querySelectorAll('[data-term-cmd]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          runCommand(btn.getAttribute('data-term-cmd') || '', btn);
+        });
+      });
+
+      form?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!input) return;
+        runCommand(input.value, form);
+        input.value = '';
+      });
+    }
+
+    const coffeeWidget = document.querySelector('[data-coffee-widget]');
+    if (coffeeWidget) {
+      const btn = coffeeWidget.querySelector('[data-coffee-btn]');
+      const todayEl = coffeeWidget.querySelector('[data-coffee-today]');
+      const totalEl = coffeeWidget.querySelector('[data-coffee-total]');
+      const msgEl = coffeeWidget.querySelector('[data-coffee-msg]');
+      const reaction = coffeeWidget.getAttribute('data-reaction') || '';
+      const coffeeApi = coffeeWidget.getAttribute('data-coffee-endpoint') || '';
+
+      const todayKey = new Date().toISOString().slice(0, 10);
+      const readLocal = () => {
+        const saved = JSON.parse(localStorage.getItem('coffee-stats-v2') || '{}');
+        const total = Number(saved.total || 0);
+        const today = saved.todayDate === todayKey ? Number(saved.today || 0) : 0;
+        return { today, total };
+      };
+      const writeLocal = (today, total) => {
+        localStorage.setItem('coffee-stats-v2', JSON.stringify({ todayDate: todayKey, today, total }));
+      };
+      const renderStats = (today, total) => {
+        if (todayEl) todayEl.textContent = `☕ ${today}`;
+        if (totalEl) totalEl.textContent = `☕ ${total}`;
+      };
+
+      let stats = readLocal();
+      renderStats(stats.today, stats.total);
+
+      if (coffeeApi) {
+        fetch(coffeeApi)
+          .then((r) => (r.ok ? r.json() : null))
+          .then((data) => {
+            if (data && typeof data.today === 'number' && typeof data.total === 'number') {
+              stats = { today: data.today, total: data.total };
+              renderStats(stats.today, stats.total);
+            }
+          })
+          .catch(() => {});
+      }
+
+      btn?.addEventListener('click', async (e) => {
+        const rect = e.currentTarget.getBoundingClientRect();
+        launchConfetti(rect.left + rect.width / 2, rect.top);
+        if (msgEl) msgEl.textContent = reaction;
+
+        stats.today += 1;
+        stats.total += 1;
+        renderStats(stats.today, stats.total);
+        writeLocal(stats.today, stats.total);
+
+        if (coffeeApi) {
+          const nickname = localStorage.getItem('snake-nickname') || '';
+          try {
+            const res = await fetch(coffeeApi, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ nickname }),
+            });
+            if (res.ok) {
+              const data = await res.json();
+              if (typeof data.today === 'number' && typeof data.total === 'number') {
+                stats = { today: data.today, total: data.total };
+                renderStats(stats.today, stats.total);
+              }
+            }
+          } catch {
+            // keep optimistic local state
+          }
+        }
+      });
+    }
+  })();
+</script>
+
+<style>
+  .hero {
+    padding-top: 2.5rem;
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 2.2rem;
+    align-items: center;
+  }
+
+  .hero-title {
+    font-size: clamp(2.4rem, 5.5vw, 4rem);
+    line-height: 1.06;
+    letter-spacing: -0.04em;
+    margin: 1rem 0 0.75rem;
+  }
+
+  .hero-name {
+    display: inline-block;
+    padding: 0 0.35rem;
+    background: var(--accent-yellow);
+    color: #18181b;
+    border: 2.5px solid var(--border);
+    border-radius: 14px;
+    transform: rotate(-1.5deg);
+    box-shadow: 4px 4px 0 var(--shadow-color);
+  }
+
+  .wave {
+    display: inline-block;
+    animation: wiggle 2.4s ease-in-out infinite;
+    transform-origin: 70% 70%;
+  }
+
+  .hero-role {
+    font-size: clamp(1.1rem, 2.2vw, 1.35rem);
+    color: var(--text-muted);
+    margin: 0 0 1.25rem;
+    max-width: 48ch;
+  }
+
+  .highlight {
+    color: var(--text);
+    font-weight: 800;
+    text-decoration: underline wavy var(--accent-pink) 2.5px;
+    text-underline-offset: 5px;
+  }
+
+  .witty-box {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    width: 100%;
+    max-width: 540px;
+    height: 5.5rem;
+    padding: 0.75rem 1.1rem;
+    margin-bottom: 1.6rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.45;
+    text-align: left;
+    cursor: pointer;
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .witty-spark {
+    flex-shrink: 0;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.9rem;
+  }
+
+  /* Terminal */
+  .terminal {
+    overflow: hidden;
+    background: #14141a;
+    color: #f4f4f5;
+  }
+
+  .terminal-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1rem;
+    background: #1f1f29;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .terminal-dots {
+    display: flex;
+    gap: 0.45rem;
+  }
+
+  .dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+  }
+
+  .dot--red {
+    background: #fb7185;
+  }
+
+  .dot--yellow {
+    background: #facc15;
+  }
+
+  .dot--green {
+    background: #34d399;
+  }
+
+  .terminal-title {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: #a1a1aa;
+  }
+
+  .terminal-body {
+    height: 195px;
+    overflow-y: auto;
+    padding: 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    line-height: 1.55;
+  }
+
+  .term-line {
+    margin: 0 0 0.55rem;
+  }
+
+  .term-line--muted {
+    color: #a1a1aa;
+  }
+
+  .term-line--cmd {
+    color: #facc15;
+    font-weight: 700;
+  }
+
+  .terminal-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    padding: 0.65rem 1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    background: #191922;
+  }
+
+  .term-chip {
+    padding: 0.25rem 0.65rem;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #e4e4e7;
+    background: #272734;
+    border: 1.5px solid rgba(255, 255, 255, 0.16);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color 0.15s ease, transform 0.15s var(--ease-spring);
+  }
+
+  .term-chip:hover {
+    background: var(--accent-yellow);
+    color: #18181b;
+    transform: translateY(-2px);
+  }
+
+  .terminal-form {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.65rem 1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    background: #101015;
+  }
+
+  .term-prompt {
+    font-family: var(--font-mono);
+    font-weight: 800;
+    color: #34d399;
+  }
+
+  .term-input {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #fafafa;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+  }
+
+  /* Bento */
+  .bento-grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 1.4rem;
+  }
+
+  .bento-item {
+    padding: 1.6rem;
+  }
+
+  .bento-item h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.35rem;
+    letter-spacing: -0.02em;
+  }
+
+  .bento-projects {
+    grid-column: span 12;
+  }
+
+  .bento-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.1rem;
+  }
+
+  .bento-head h2 {
+    margin: 0;
+  }
+
+  .bento-more {
+    font-weight: 800;
+    font-size: 0.92rem;
+    padding: 0.35rem 0.8rem;
+    border: 2px solid var(--border);
+    border-radius: 999px;
+    background: var(--bg-muted);
+  }
+
+  .bento-more:hover {
+    background: var(--accent-yellow);
+    color: #18181b;
+  }
+
+  .mini-projects {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+  }
+
+  .mini-project {
+    display: flex;
+    flex-direction: column;
+    padding: 1.1rem;
+    border: 2px solid var(--border-soft);
+    border-radius: 16px;
+    background: var(--bg-muted);
+  }
+
+  .mini-project-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+  }
+
+  .mini-year {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .mini-project h3 {
+    margin: 0 0 0.45rem;
+    font-size: 1.05rem;
+  }
+
+  .mini-project p {
+    margin: 0 0 1rem;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    flex: 1;
+  }
+
+  .mini-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .bento-mood {
+    grid-column: span 7;
+  }
+
+  .mood-list {
+    margin: 0;
+    padding-left: 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .bento-coffee {
+    grid-column: span 5;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .coffee-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .coffee-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.65rem;
+    margin: 0.4rem 0 0.75rem;
+  }
+
+  .coffee-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.55rem 0.65rem;
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    background: var(--bg-muted);
+  }
+
+  .coffee-stat-label {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: var(--text-muted);
+  }
+
+  .coffee-count {
+    font-family: var(--font-mono);
+    font-weight: 900;
+    font-size: 1rem;
+    padding: 0.15rem 0.65rem;
+    border: 2px solid var(--border);
+    border-radius: 999px;
+    background: var(--accent-yellow);
+    color: #18181b;
+  }
+
+  .coffee-count--total {
+    background: var(--accent-sky);
+  }
+
+  .coffee-msg {
+    color: var(--text-muted);
+    font-size: 0.92rem;
+    margin: 0.5rem 0 1rem;
+  }
+
+  .coffee-btn {
+    width: 100%;
+  }
+
+  .bento-stack {
+    grid-column: span 12;
+  }
+
+  .stack-sub {
+    margin: 0 0 1rem;
+    color: var(--text-muted);
+  }
+
+  .stack-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .stack-pill {
+    padding: 0.45rem 0.95rem;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    font-weight: 700;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg-muted);
+    transition: transform 0.2s var(--ease-spring), background-color 0.2s ease;
+  }
+
+  .stack-pill:hover {
+    transform: translateY(-3px) rotate(-2deg);
+    background: var(--accent-mint);
+    color: #18181b;
+  }
+
+  .bento-cta {
+    grid-column: span 12;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    background: var(--accent-sky);
+    color: #18181b;
+  }
+
+  .bento-cta p {
+    margin: 0;
+    font-weight: 600;
+    opacity: 0.88;
+  }
+
+  @media (max-width: 900px) {
+    .hero-grid {
+      grid-template-columns: 1fr;
+    }
+    .mini-projects {
+      grid-template-columns: 1fr;
+    }
+    .bento-mood,
+    .bento-coffee {
+      grid-column: span 12;
+    }
+  }
+</style>

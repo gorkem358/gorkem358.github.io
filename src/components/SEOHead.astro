@@ -1,5 +1,6 @@
 ---
 import { SITE } from '../config/site';
+import { ALL_TECH_STACK } from '../config/stack';
 import { LOCALE_META, type Locale, type RouteKey } from '../i18n/config';
 import { getAlternateLinks, getAlternateLocale, getCanonicalUrl, getDictionary } from '../i18n/utils';
 
@@ -35,6 +36,19 @@ const personSchema = {
   url: SITE.url,
   email: `mailto:${SITE.email}`,
   jobTitle: locale === 'tr' ? 'Backend Yazılım Geliştirici' : 'Backend Software Developer',
+  worksFor: {
+    '@type': 'Organization',
+    name: 'PayTR',
+  },
+  alumniOf: [
+    { '@type': 'CollegeOrUniversity', name: 'Eskişehir Anadolu University' },
+    { '@type': 'CollegeOrUniversity', name: 'Ege University' },
+  ],
+  homeLocation: {
+    '@type': 'Place',
+    name: 'İzmir, Turkey',
+  },
+  knowsAbout: ALL_TECH_STACK,
   sameAs: Object.values(SITE.social).filter(Boolean),
 };
 

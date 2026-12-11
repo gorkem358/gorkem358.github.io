@@ -35,6 +35,9 @@ const { dir } = LOCALE_META[locale];
         const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
         const theme = stored || (prefersDark ? 'dark' : 'light');
         document.documentElement.setAttribute('data-theme', theme);
+
+        const layout = localStorage.getItem('layout') || 'centered';
+        document.documentElement.setAttribute('data-layout', layout);
       })();
     </script>
   </head>
@@ -64,6 +67,14 @@ const { dir } = LOCALE_META[locale];
           const next = current === 'dark' ? 'light' : 'dark';
           document.documentElement.setAttribute('data-theme', next);
           localStorage.setItem('theme', next);
+        });
+
+        const layoutBtn = document.querySelector('[data-layout-toggle]');
+        layoutBtn?.addEventListener('click', () => {
+          const current = document.documentElement.getAttribute('data-layout');
+          const next = current === 'wide' ? 'centered' : 'wide';
+          document.documentElement.setAttribute('data-layout', next);
+          localStorage.setItem('layout', next);
         });
 
         const mobileBtn = document.querySelector('[data-mobile-toggle]');

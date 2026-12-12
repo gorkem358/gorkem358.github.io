@@ -60,6 +60,8 @@ export const tr = {
     welcome: 'Hoş geldin! Mini terminale bir komut seç veya yaz ve Enter’a bas.',
     placeholder: 'komut yaz...',
     unknown: 'Böyle bir komut yok ama meraklı ruhunu sevdim. Dene: whoami, skills, coffee, joke, secret',
+    jokesEmpty: 'Daha fazla şaka kalmadı!🎤',
+    secretsEmpty: 'Tüm sırları ortaya döktün, artık saklayacak bir şey kalmadı! 🕵️‍♂️',
     commands: {
       whoami:
         'Arslan Görkem Şimşek — İzmir’den Backend Developer (PayTR’de fiziksel POS backend servisleri). AI sayesinde de fahri full-stack.',

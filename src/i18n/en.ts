@@ -60,6 +60,8 @@ export const en = {
     welcome: 'Welcome! Pick a command below or type one and hit Enter.',
     placeholder: 'type a command...',
     unknown: 'Command not found, but I respect the curiosity. Try: whoami, skills, coffee, joke, secret',
+    jokesEmpty: 'No more jokes left — you’ve exhausted the entire repertoire! 🎤',
+    secretsEmpty: 'You’ve uncovered every single secret — nothing left to hide! 🕵️‍♂️',
     commands: {
       whoami:
         'Arslan Görkem Şimşek — Backend Developer from İzmir (physical POS backend services at PayTR). Honorary full-stack thanks to AI.',

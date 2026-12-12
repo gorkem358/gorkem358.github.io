@@ -68,6 +68,8 @@ const terminalCommands = [...Object.keys(t.terminal.commands), 'joke', 'secret']
         data-commands={JSON.stringify(t.terminal.commands)}
         data-jokes={JSON.stringify(t.terminal.jokes)}
         data-secrets={JSON.stringify(t.terminal.secrets)}
+        data-jokes-empty={t.terminal.jokesEmpty}
+        data-secrets-empty={t.terminal.secretsEmpty}
         data-unknown={t.terminal.unknown}
       >
         <div class="terminal-bar">
@@ -232,21 +234,24 @@ const terminalCommands = [...Object.keys(t.terminal.commands), 'joke', 'secret']
       const commands = JSON.parse(terminal.getAttribute('data-commands') || '{}');
       const jokes = JSON.parse(terminal.getAttribute('data-jokes') || '[]');
       const secrets = JSON.parse(terminal.getAttribute('data-secrets') || '[]');
+      const jokesEmpty = terminal.getAttribute('data-jokes-empty') || '';
+      const secretsEmpty = terminal.getAttribute('data-secrets-empty') || '';
       const unknown = terminal.getAttribute('data-unknown') || '';
       const output = terminal.querySelector('[data-terminal-output]');
       const form = terminal.querySelector('[data-terminal-form]');
       const input = terminal.querySelector('[data-terminal-input]');
-      let lastJokeIdx = -1;
-      let lastSecretIdx = -1;
 
-      const pickRandom = (list, lastIdx) => {
-        if (!list.length) return { text: unknown, idx: -1 };
-        let nextIdx = Math.floor(Math.random() * list.length);
-        if (list.length > 1 && nextIdx === lastIdx) {
-          nextIdx = (nextIdx + 1) % list.length;
+      const shuffle = (arr) => {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
         }
-        return { text: list[nextIdx], idx: nextIdx };
+        return copy;
       };
+
+      const jokeDeck = shuffle(jokes);
+      const secretDeck = shuffle(secrets);
 
       const runCommand = (raw, triggerEl) => {
         const cmd = raw.trim().toLowerCase();
@@ -259,14 +264,16 @@ const terminalCommands = [...Object.keys(t.terminal.commands), 'joke', 'secret']
 
         const resLine = document.createElement('p');
         resLine.className = 'term-line';
+        let revealedSecret = false;
         if (cmd === 'joke') {
-          const picked = pickRandom(jokes, lastJokeIdx);
-          lastJokeIdx = picked.idx;
-          resLine.textContent = picked.text;
+          resLine.textContent = jokeDeck.length > 0 ? jokeDeck.pop() : jokesEmpty;
         } else if (cmd === 'secret') {
-          const picked = pickRandom(secrets, lastSecretIdx);
-          lastSecretIdx = picked.idx;
-          resLine.textContent = picked.text;
+          if (secretDeck.length > 0) {
+            resLine.textContent = secretDeck.pop();
+            revealedSecret = true;
+          } else {
+            resLine.textContent = secretsEmpty;
+          }
         } else {
           resLine.textContent = commands[cmd] || unknown;
         }
@@ -274,7 +281,7 @@ const terminalCommands = [...Object.keys(t.terminal.commands), 'joke', 'secret']
 
         output.scrollTop = output.scrollHeight;
 
-        if (cmd === 'secret') {
+        if (revealedSecret) {
           const rect = (triggerEl || terminal).getBoundingClientRect();
           launchConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2);
         }

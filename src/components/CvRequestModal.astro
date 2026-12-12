@@ -134,7 +134,13 @@ const t = getDictionary(locale);
         const res = await fetch(`${endpoint.replace(/\/$/, '')}/cv-request`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, website, locale }),
+          body: JSON.stringify({
+            email,
+            website,
+            locale,
+            page: window.location.pathname,
+            referer: document.referrer || '',
+          }),
         });
         if (!res.ok) {
           const data = await res.json().catch(() => ({}));

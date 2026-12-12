@@ -16,6 +16,8 @@ interface ContactPayload {
   locale?: string;
   website?: string;
   turnstileToken?: string;
+  page?: string;
+  referer?: string;
 }
 
 interface LeaderboardEntry {
@@ -31,20 +33,122 @@ interface CoffeeStats {
   total: number;
 }
 
-interface CoffeeLog {
-  at: string;
+interface VisitorMeta {
   ip: string;
   country: string;
   city: string;
+  region: string;
+  colo: string;
+  timezone: string;
+  isp: string;
+  httpProtocol: string;
+  tlsVersion: string;
+  ua: string;
+  acceptLanguage: string;
+  page: string;
+  referer: string;
+}
+
+interface CoffeeLog extends VisitorMeta {
+  at: string;
   nickname: string;
 }
 
+interface ActivityEvent extends VisitorMeta {
+  at: string;
+  type: 'contact' | 'cv' | 'score';
+  locale?: string;
+  email?: string;
+  name?: string;
+  game?: string;
+  score?: number;
+  nickname?: string;
+}
+
+type CfProperties = {
+  country?: string;
+  city?: string;
+  region?: string;
+  colo?: string;
+  timezone?: string;
+  asOrganization?: string;
+  httpProtocol?: string;
+  tlsVersion?: string;
+};
+
 const RATE_LIMIT_WINDOW_MS = 60_000;
 const RATE_LIMIT_MAX = 8;
-const LEADERBOARD_KEY = 'snake:top10';
 const COFFEE_STATS_KEY = 'coffee:stats';
 const COFFEE_LOGS_KEY = 'coffee:logs';
+const CONTACT_EVENTS_KEY = 'events:contact';
+const CV_EVENTS_KEY = 'events:cv';
+const SCORE_EVENTS_KEY = 'events:score';
 const ipHits = new Map<string, { count: number; resetAt: number }>();
+
+function cleanText(value: string | null | undefined, max = 300): string {
+  return (value || '').replace(/\s+/g, ' ').trim().slice(0, max);
+}
+
+function extractVisitorMeta(
+  request: Request,
+  ip: string,
+  extras?: { page?: string; referer?: string }
+): VisitorMeta {
+  const cf = (request as Request & { cf?: CfProperties }).cf;
+  const headerReferer = cleanText(request.headers.get('Referer'), 400);
+  return {
+    ip,
+    country: cf?.country || 'unknown',
+    city: cf?.city || 'unknown',
+    region: cf?.region || 'unknown',
+    colo: cf?.colo || 'unknown',
+    timezone: cf?.timezone || 'unknown',
+    isp: cf?.asOrganization || 'unknown',
+    httpProtocol: cf?.httpProtocol || 'unknown',
+    tlsVersion: cf?.tlsVersion || 'unknown',
+    ua: cleanText(request.headers.get('User-Agent'), 220) || 'unknown',
+    acceptLanguage: cleanText(request.headers.get('Accept-Language'), 80) || 'unknown',
+    page: cleanText(extras?.page, 200) || 'unknown',
+    referer: cleanText(extras?.referer, 400) || headerReferer || 'unknown',
+  };
+}
+
+function formatVisitorMetaText(meta: VisitorMeta): string {
+  return [
+    `Sayfa: ${meta.page}`,
+    `Referer: ${meta.referer}`,
+    `Konum: ${meta.city}, ${meta.region}, ${meta.country}`,
+    `ISP: ${meta.isp}`,
+    `CF colo: ${meta.colo}`,
+    `TZ: ${meta.timezone}`,
+    `HTTP/TLS: ${meta.httpProtocol} / ${meta.tlsVersion}`,
+    `Dil: ${meta.acceptLanguage}`,
+    `UA: ${meta.ua}`,
+    `IP: ${meta.ip}`,
+  ].join('\n');
+}
+
+function formatVisitorMetaHtml(meta: VisitorMeta): string {
+  return `
+    <strong>Sayfa:</strong> ${escapeHtml(meta.page)}<br />
+    <strong>Referer:</strong> ${escapeHtml(meta.referer)}<br />
+    <strong>Konum:</strong> ${escapeHtml(`${meta.city}, ${meta.region}, ${meta.country}`)}<br />
+    <strong>ISP:</strong> ${escapeHtml(meta.isp)}<br />
+    <strong>CF colo / TZ:</strong> ${escapeHtml(meta.colo)} &bull; ${escapeHtml(meta.timezone)}<br />
+    <strong>HTTP / TLS:</strong> ${escapeHtml(meta.httpProtocol)} / ${escapeHtml(meta.tlsVersion)}<br />
+    <strong>Accept-Language:</strong> ${escapeHtml(meta.acceptLanguage)}<br />
+    <strong>UA:</strong> ${escapeHtml(meta.ua)}<br />
+    <strong>IP:</strong> ${escapeHtml(meta.ip)}
+  `;
+}
+
+async function pushEvent(env: Env, key: string, event: ActivityEvent, limit = 100): Promise<void> {
+  if (!env.LEADERBOARD_KV) return;
+  const raw = await env.LEADERBOARD_KV.get(key);
+  const events: ActivityEvent[] = raw ? JSON.parse(raw) : [];
+  events.unshift(event);
+  await env.LEADERBOARD_KV.put(key, JSON.stringify(events.slice(0, limit)));
+}
 
 function getIstanbulDate(): string {
   const now = new Date(Date.now() + 3 * 60 * 60 * 1000);
@@ -167,7 +271,7 @@ function buildOwnerEmailHtml(params: {
   subject: string;
   message: string;
   locale: 'tr' | 'en';
-  ip: string;
+  meta: VisitorMeta;
 }): string {
   const safeName = escapeHtml(params.name);
   const safeEmail = escapeHtml(params.email);
@@ -182,7 +286,8 @@ function buildOwnerEmailHtml(params: {
         <td style="padding:12px 16px;font-size:14px;line-height:1.7;">
           <strong>Gönderen:</strong> ${safeName}<br />
           <strong>E-posta:</strong> <a href="mailto:${safeEmail}" style="color:#18181b;text-decoration:underline;">${safeEmail}</a><br />
-          <strong>Dil / IP:</strong> ${params.locale.toUpperCase()} &bull; ${escapeHtml(params.ip)}
+          <strong>Dil:</strong> ${params.locale.toUpperCase()}<br />
+          ${formatVisitorMetaHtml(params.meta)}
         </td>
       </tr>
     </table>
@@ -285,10 +390,9 @@ function buildScoreEmailHtml(params: {
   name: string;
   score: number;
   rank: number | null;
-  location: string;
-  ip: string;
   date: string;
   deleteUrl: string;
+  meta: VisitorMeta;
 }): string {
   const safeName = escapeHtml(params.name);
   const rankBadge = params.rank ? `#${params.rank} (Top 10)` : 'Top 10 dışı';
@@ -306,7 +410,7 @@ function buildScoreEmailHtml(params: {
           <strong>Rumuz:</strong> ${safeName}<br />
           <strong>Skor:</strong> ${params.score} (${rankBadge})<br />
           <strong>Tarih:</strong> ${escapeHtml(params.date)}<br />
-          <strong>Konum / IP:</strong> ${escapeHtml(params.location)} &bull; ${escapeHtml(params.ip)}
+          ${formatVisitorMetaHtml(params.meta)}
         </td>
       </tr>
     </table>
@@ -388,9 +492,15 @@ async function handleLeaderboard(
       return jsonResponse({ error: 'Too many requests' }, 429, headers);
     }
 
-    let body: { name?: string; score?: number; game?: string };
+    let body: { name?: string; score?: number; game?: string; page?: string; referer?: string };
     try {
-      body = (await request.json()) as { name?: string; score?: number; game?: string };
+      body = (await request.json()) as {
+        name?: string;
+        score?: number;
+        game?: string;
+        page?: string;
+        referer?: string;
+      };
     } catch {
       return jsonResponse({ error: 'Invalid JSON' }, 400, headers);
     }
@@ -408,6 +518,7 @@ async function handleLeaderboard(
       return jsonResponse({ error: 'Invalid score submission' }, 400, headers);
     }
 
+    const meta = extractVisitorMeta(request, ip, { page: body.page, referer: body.referer });
     const raw = await env.LEADERBOARD_KV.get(gameCfg.kvKey);
     const scores: LeaderboardEntry[] = raw ? JSON.parse(raw) : [];
     const entryId = crypto.randomUUID();
@@ -422,12 +533,20 @@ async function handleLeaderboard(
     const top10 = scores.slice(0, 10);
 
     await env.LEADERBOARD_KV.put(gameCfg.kvKey, JSON.stringify(top10));
+    ctx.waitUntil(
+      pushEvent(env, SCORE_EVENTS_KEY, {
+        ...meta,
+        at: new Date().toISOString(),
+        type: 'score',
+        game: gameCfg.key,
+        score,
+        nickname: name,
+      })
+    );
 
     if (env.RESEND_API_KEY && env.TO_EMAIL) {
       const rankIdx = top10.findIndex((s) => s.id === entryId);
       const rank = rankIdx >= 0 ? rankIdx + 1 : null;
-      const cf = (request as Request & { cf?: { country?: string; city?: string } }).cf;
-      const location = [cf?.city, cf?.country].filter(Boolean).join(', ') || 'Bilinmiyor';
       const deleteUrl = env.ADMIN_SECRET
         ? `${url.origin}/leaderboard/delete?game=${encodeURIComponent(gameCfg.key)}&id=${encodeURIComponent(entryId)}&sig=${await signDeleteToken(env.ADMIN_SECRET, gameCfg.key, entryId)}`
         : '';
@@ -437,16 +556,15 @@ async function handleLeaderboard(
           from: env.FROM_EMAIL,
           to: [env.TO_EMAIL],
           subject: `[Skor] ${gameCfg.label} — ${name}: ${score}`,
-          text: `Oyun: ${gameCfg.label}\nRumuz: ${name}\nSkor: ${score}\nKonum: ${location} (${ip})\n${deleteUrl ? `\nBu skoru sil: ${deleteUrl}` : ''}`,
+          text: `Oyun: ${gameCfg.label}\nRumuz: ${name}\nSkor: ${score}\n${formatVisitorMetaText(meta)}\n${deleteUrl ? `\nBu skoru sil: ${deleteUrl}` : ''}`,
           html: buildScoreEmailHtml({
             gameLabel: gameCfg.label,
             name,
             score,
             rank,
-            location,
-            ip,
             date: entryDate,
             deleteUrl,
+            meta,
           }),
         })
       );
@@ -530,12 +648,16 @@ async function handleCoffee(request: Request, env: Env, headers: HeadersInit, ip
     }
 
     let nickname = '';
+    let page = '';
+    let referer = '';
     try {
-      const body = (await request.json()) as { nickname?: string };
+      const body = (await request.json()) as { nickname?: string; page?: string; referer?: string };
       nickname = (body.nickname || '')
         .replace(/[^\p{L}\p{N}_\- ]/gu, '')
         .trim()
         .slice(0, 16);
+      page = body.page || '';
+      referer = body.referer || '';
     } catch {
       // optional body
     }
@@ -544,12 +666,10 @@ async function handleCoffee(request: Request, env: Env, headers: HeadersInit, ip
     current.total += 1;
     await env.LEADERBOARD_KV.put(COFFEE_STATS_KEY, JSON.stringify(current));
 
-    const cf = (request as Request & { cf?: { country?: string; city?: string } }).cf;
+    const meta = extractVisitorMeta(request, ip, { page, referer });
     const logEntry: CoffeeLog = {
+      ...meta,
       at: new Date().toISOString(),
-      ip,
-      country: cf?.country || 'unknown',
-      city: cf?.city || 'unknown',
       nickname: nickname || '-',
     };
 
@@ -567,8 +687,7 @@ async function handleCoffee(request: Request, env: Env, headers: HeadersInit, ip
 function buildCvRequestOwnerHtml(params: {
   email: string;
   locale: 'tr' | 'en';
-  ip: string;
-  location: string;
+  meta: VisitorMeta;
 }): string {
   const safeEmail = escapeHtml(params.email);
   const body = `
@@ -579,7 +698,7 @@ function buildCvRequestOwnerHtml(params: {
         <td style="padding:14px 18px;font-size:14px;line-height:1.8;">
           <strong>E-posta:</strong> <a href="mailto:${safeEmail}" style="color:#18181b;text-decoration:underline;">${safeEmail}</a><br />
           <strong>Dil:</strong> ${params.locale.toUpperCase()}<br />
-          <strong>Konum / IP:</strong> ${escapeHtml(params.location)} &bull; ${escapeHtml(params.ip)}
+          ${formatVisitorMetaHtml(params.meta)}
         </td>
       </tr>
     </table>
@@ -626,9 +745,15 @@ async function handleCvRequest(
   headers: HeadersInit,
   ip: string
 ): Promise<Response> {
-  let payload: { email?: string; website?: string; locale?: string };
+  let payload: { email?: string; website?: string; locale?: string; page?: string; referer?: string };
   try {
-    payload = (await request.json()) as { email?: string; website?: string; locale?: string };
+    payload = (await request.json()) as {
+      email?: string;
+      website?: string;
+      locale?: string;
+      page?: string;
+      referer?: string;
+    };
   } catch {
     return jsonResponse({ error: 'Invalid JSON' }, 400, headers);
   }
@@ -650,21 +775,28 @@ async function handleCvRequest(
     return jsonResponse({ error: msg.invalidInput }, 400, headers);
   }
 
-  const cf = (request as Request & { cf?: { country?: string; city?: string } }).cf;
-  const location = [cf?.city, cf?.country].filter(Boolean).join(', ') || 'Bilinmiyor';
+  const meta = extractVisitorMeta(request, ip, { page: payload.page, referer: payload.referer });
 
   const ownerSent = await sendResendEmail(env.RESEND_API_KEY, {
     from: env.FROM_EMAIL,
     to: [env.TO_EMAIL],
     reply_to: email,
     subject: `[CV Talebi] ${email}`,
-    text: `Yeni CV talebi\nE-posta: ${email}\nDil: ${locale}\nKonum: ${location}\nIP: ${ip}`,
-    html: buildCvRequestOwnerHtml({ email, locale, ip, location }),
+    text: `Yeni CV talebi\nE-posta: ${email}\nDil: ${locale}\n${formatVisitorMetaText(meta)}`,
+    html: buildCvRequestOwnerHtml({ email, locale, meta }),
   });
 
   if (!ownerSent) {
     return jsonResponse({ error: msg.sendFailed }, 502, headers);
   }
+
+  await pushEvent(env, CV_EVENTS_KEY, {
+    ...meta,
+    at: new Date().toISOString(),
+    type: 'cv',
+    locale,
+    email,
+  });
 
   await sendResendEmail(env.RESEND_API_KEY, {
     from: env.FROM_EMAIL,
@@ -678,6 +810,63 @@ async function handleCvRequest(
   });
 
   return jsonResponse({ ok: true }, 200, headers);
+}
+
+async function handleInsights(request: Request, env: Env, headers: HeadersInit): Promise<Response> {
+  const auth = request.headers.get('Authorization') || '';
+  if (!env.ADMIN_SECRET || auth !== `Bearer ${env.ADMIN_SECRET}`) {
+    return jsonResponse({ error: 'Unauthorized' }, 401, headers);
+  }
+  if (!env.LEADERBOARD_KV) {
+    return jsonResponse({ error: 'KV not configured' }, 503, headers);
+  }
+
+  const [coffeeStatsRaw, coffeeLogsRaw, contactRaw, cvRaw, scoreRaw, snakeRaw, breakoutRaw] =
+    await Promise.all([
+      env.LEADERBOARD_KV.get(COFFEE_STATS_KEY),
+      env.LEADERBOARD_KV.get(COFFEE_LOGS_KEY),
+      env.LEADERBOARD_KV.get(CONTACT_EVENTS_KEY),
+      env.LEADERBOARD_KV.get(CV_EVENTS_KEY),
+      env.LEADERBOARD_KV.get(SCORE_EVENTS_KEY),
+      env.LEADERBOARD_KV.get('snake:top10'),
+      env.LEADERBOARD_KV.get('breakout:top10'),
+    ]);
+
+  const coffeeLogs: CoffeeLog[] = coffeeLogsRaw ? JSON.parse(coffeeLogsRaw) : [];
+  const contactEvents: ActivityEvent[] = contactRaw ? JSON.parse(contactRaw) : [];
+  const cvEvents: ActivityEvent[] = cvRaw ? JSON.parse(cvRaw) : [];
+  const scoreEvents: ActivityEvent[] = scoreRaw ? JSON.parse(scoreRaw) : [];
+
+  const countryCounts: Record<string, number> = {};
+  for (const log of coffeeLogs.slice(0, 100)) {
+    const key = log.country || 'unknown';
+    countryCounts[key] = (countryCounts[key] || 0) + 1;
+  }
+
+  return jsonResponse(
+    {
+      generatedAt: new Date().toISOString(),
+      coffee: {
+        stats: coffeeStatsRaw ? JSON.parse(coffeeStatsRaw) : { today: 0, total: 0 },
+        recent: coffeeLogs.slice(0, 30),
+        topCountries: Object.entries(countryCounts)
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 10)
+          .map(([country, count]) => ({ country, count })),
+      },
+      leaderboards: {
+        snake: snakeRaw ? JSON.parse(snakeRaw) : [],
+        breakout: breakoutRaw ? JSON.parse(breakoutRaw) : [],
+      },
+      recent: {
+        contact: contactEvents.slice(0, 20),
+        cv: cvEvents.slice(0, 20),
+        scores: scoreEvents.slice(0, 20),
+      },
+    },
+    200,
+    headers
+  );
 }
 
 export default {
@@ -708,6 +897,13 @@ export default {
         return jsonResponse({ error: 'Method Not Allowed' }, 405, headers);
       }
       return handleCvRequest(request, env, headers, ip);
+    }
+
+    if (url.pathname === '/insights') {
+      if (request.method !== 'GET') {
+        return jsonResponse({ error: 'Method Not Allowed' }, 405, headers);
+      }
+      return handleInsights(request, env, headers);
     }
 
     if (request.method !== 'POST') {
@@ -759,18 +955,29 @@ export default {
       }
     }
 
+    const meta = extractVisitorMeta(request, ip, { page: payload.page, referer: payload.referer });
+
     const ownerSent = await sendResendEmail(env.RESEND_API_KEY, {
       from: env.FROM_EMAIL,
       to: [env.TO_EMAIL],
       reply_to: email,
       subject: `[${locale.toUpperCase()}] ${subject}`,
-      text: `Ad: ${name}\nE-posta: ${email}\nDil: ${locale}\nIP: ${ip}\n\n${message}`,
-      html: buildOwnerEmailHtml({ name, email, subject, message, locale, ip }),
+      text: `Ad: ${name}\nE-posta: ${email}\nDil: ${locale}\n${formatVisitorMetaText(meta)}\n\n${message}`,
+      html: buildOwnerEmailHtml({ name, email, subject, message, locale, meta }),
     });
 
     if (!ownerSent) {
       return jsonResponse({ error: msg.sendFailed }, 502, headers);
     }
+
+    await pushEvent(env, CONTACT_EVENTS_KEY, {
+      ...meta,
+      at: new Date().toISOString(),
+      type: 'contact',
+      locale,
+      email,
+      name,
+    });
 
     await sendResendEmail(env.RESEND_API_KEY, {
       from: env.FROM_EMAIL,

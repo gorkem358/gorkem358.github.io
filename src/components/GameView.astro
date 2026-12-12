@@ -272,7 +272,13 @@ const backHref = getLocalizedPath('game', locale);
           const res = await fetch(endpoint, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ game, name, score: lastScore }),
+            body: JSON.stringify({
+              game,
+              name,
+              score: lastScore,
+              page: window.location.pathname,
+              referer: document.referrer || '',
+            }),
           });
           if (res.ok) {
             const data = await res.json();

@@ -367,7 +367,11 @@ const terminalCommands = [...Object.keys(t.terminal.commands), 'joke', 'secret']
             const res = await fetch(coffeeApi, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ nickname }),
+              body: JSON.stringify({
+                nickname,
+                page: window.location.pathname,
+                referer: document.referrer || '',
+              }),
             });
             if (res.ok) {
               const data = await res.json();

@@ -2,13 +2,13 @@ export const tr = {
   meta: {
     siteTitle: 'Arslan Görkem Şimşek — Backend Developer',
     defaultDescription:
-      'Merhaba, ben Arslan Görkem Şimşek (Görkem Şimşek). İzmir’de yaşayan, web alanında çalışan bir yazılım geliştiriciyim.',
-    homeTitle: 'Arslan Görkem Şimşek (Görkem Şimşek) — Backend Developer',
+      'Merhaba, ben Arslan Görkem Şimşek. İzmir’de yaşayan, web alanında çalışan bir yazılım geliştiriciyim.',
+    homeTitle: 'Arslan Görkem Şimşek — Backend Developer',
     homeDescription:
-      'Merhaba, ben Arslan Görkem Şimşek (Görkem Şimşek). İzmir’de yaşayan, web alanında çalışan bir yazılım geliştiriciyim.',
+      'Merhaba, ben Arslan Görkem Şimşek. İzmir’de yaşayan, web alanında çalışan bir yazılım geliştiriciyim.',
     aboutTitle: 'Hakkımda — Arslan Görkem Şimşek',
     aboutDescription:
-      'Arslan Görkem Şimşek’in PayTR, HotelRunner, Yonca Gıda ve ajans deneyimleri, kullandığı teknolojiler ve eğitimi.',
+      'Deneyimlerim, kullandığım teknolojiler, çalışma prensiplerim ve eğitim geçmişim — kısaca kim olduğum ve nasıl ürettiğim.',
     projectsTitle: 'Projeler — Arslan Görkem Şimşek',
     projectsDescription:
       'Geliştirdiğim web platformları, backend mimarileri ve açık kaynak araçlar.',

@@ -255,17 +255,119 @@ async function sendResendEmail(
   return res.ok;
 }
 
-const ALLOWED_GAMES: Record<string, { kvKey: string; maxScore: number }> = {
-  snake: { kvKey: 'snake:top10', maxScore: 5000 },
-  breakout: { kvKey: 'breakout:top10', maxScore: 50000 },
+const ALLOWED_GAMES: Record<string, { kvKey: string; maxScore: number; label: string }> = {
+  snake: { kvKey: 'snake:top10', maxScore: 5000, label: '🐍 Snake' },
+  breakout: { kvKey: 'breakout:top10', maxScore: 50000, label: '🧱 Breakout' },
 };
 
 function resolveGame(raw: string | null | undefined) {
   const key = (raw || 'snake').toLowerCase();
-  return ALLOWED_GAMES[key] ?? null;
+  return ALLOWED_GAMES[key] ? { key, ...ALLOWED_GAMES[key] } : null;
 }
 
-async function handleLeaderboard(request: Request, env: Env, headers: HeadersInit, ip: string): Promise<Response> {
+async function signDeleteToken(secret: string, game: string, id: string): Promise<string> {
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    'raw',
+    enc.encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+  const sig = await crypto.subtle.sign('HMAC', key, enc.encode(`${game}:${id}`));
+  return Array.from(new Uint8Array(sig))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+function buildScoreEmailHtml(params: {
+  gameLabel: string;
+  name: string;
+  score: number;
+  rank: number | null;
+  location: string;
+  ip: string;
+  date: string;
+  deleteUrl: string;
+}): string {
+  const safeName = escapeHtml(params.name);
+  const rankBadge = params.rank ? `#${params.rank} (Top 10)` : 'Top 10 dışı';
+  const deleteBlock = params.deleteUrl
+    ? `<a href="${escapeHtml(params.deleteUrl)}" style="display:inline-block;padding:12px 22px;background-color:#f43f5e;color:#ffffff;font-weight:800;font-size:14px;text-decoration:none;border:2px solid #18181b;border-radius:999px;">🗑 Bu Skoru Sil</a>`
+    : '';
+
+  const body = `
+    <p style="margin:0 0 6px;font-size:12px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#52525b;">Yeni Skor Kaydedildi</p>
+    <h1 style="margin:0 0 18px;font-size:22px;line-height:1.3;color:#18181b;">${escapeHtml(params.gameLabel)} &mdash; ${params.score} Puan</h1>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#f4efe6;border:2px solid #18181b;border-radius:12px;margin-bottom:22px;">
+      <tr>
+        <td style="padding:14px 18px;font-size:14px;line-height:1.8;">
+          <strong>Oyun:</strong> ${escapeHtml(params.gameLabel)}<br />
+          <strong>Rumuz:</strong> ${safeName}<br />
+          <strong>Skor:</strong> ${params.score} (${rankBadge})<br />
+          <strong>Tarih:</strong> ${escapeHtml(params.date)}<br />
+          <strong>Konum / IP:</strong> ${escapeHtml(params.location)} &bull; ${escapeHtml(params.ip)}
+        </td>
+      </tr>
+    </table>
+    ${deleteBlock}
+  `;
+
+  return wrapEmailLayout(
+    `Yeni Skor: ${params.name} (${params.score})`,
+    body,
+    'Rumuz uygunsuzsa yukarıdaki butona tek tıkla skoru <a href="https://arslangorkemsimsek.com.tr/kendini-kanitla/" style="color:#18181b;font-weight:700;">skor tablosundan</a> silebilirsin.'
+  );
+}
+
+async function handleLeaderboardDeleteLink(request: Request, env: Env): Promise<Response> {
+  const url = new URL(request.url);
+  const gameCfg = resolveGame(url.searchParams.get('game'));
+  const id = (url.searchParams.get('id') || '').trim();
+  const sig = (url.searchParams.get('sig') || '').trim();
+
+  const htmlPage = (title: string, desc: string, ok: boolean) =>
+    new Response(
+      wrapEmailLayout(
+        title,
+        `<p style="margin:0 0 8px;font-size:12px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:${ok ? '#059669' : '#e11d48'};">${ok ? 'Moderasyon' : 'Hata'}</p>
+         <h1 style="margin:0 0 12px;font-size:22px;color:#18181b;">${escapeHtml(title)}</h1>
+         <p style="margin:0 0 20px;font-size:15px;color:#3f3f46;">${escapeHtml(desc)}</p>
+         <a href="https://arslangorkemsimsek.com.tr/kendini-kanitla/" style="display:inline-block;padding:10px 20px;background-color:#facc15;color:#18181b;font-weight:800;font-size:14px;text-decoration:none;border:2px solid #18181b;border-radius:999px;">Oyunlara Dön &rarr;</a>`,
+        'arslangorkemsimsek.com.tr skor moderasyonu'
+      ),
+      { status: ok ? 200 : 403, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+    );
+
+  if (!env.LEADERBOARD_KV || !env.ADMIN_SECRET || !gameCfg || !id || !sig) {
+    return htmlPage('Geçersiz Bağlantı', 'Silme bağlantısı eksik veya yetkisiz.', false);
+  }
+
+  const expected = await signDeleteToken(env.ADMIN_SECRET, gameCfg.key, id);
+  if (sig !== expected) {
+    return htmlPage('Yetkisiz İşlem', 'İmza doğrulanamadı, skor silinmedi.', false);
+  }
+
+  const raw = await env.LEADERBOARD_KV.get(gameCfg.kvKey);
+  const scores: LeaderboardEntry[] = raw ? JSON.parse(raw) : [];
+  const before = scores.length;
+  const filtered = scores.filter((entry) => entry.id !== id);
+
+  if (filtered.length === before) {
+    return htmlPage('Skor Bulunamadı', 'Bu skor zaten daha önce silinmiş veya Top 10 dışına düşmüş.', true);
+  }
+
+  await env.LEADERBOARD_KV.put(gameCfg.kvKey, JSON.stringify(filtered));
+  return htmlPage('Skor Silindi ✓', `${gameCfg.label} skor tablosundan ilgili kayıt başarıyla kaldırıldı.`, true);
+}
+
+async function handleLeaderboard(
+  request: Request,
+  env: Env,
+  headers: HeadersInit,
+  ip: string,
+  ctx: ExecutionContext
+): Promise<Response> {
   if (!env.LEADERBOARD_KV) {
     return jsonResponse({ scores: [] }, 200, headers);
   }
@@ -308,16 +410,48 @@ async function handleLeaderboard(request: Request, env: Env, headers: HeadersIni
 
     const raw = await env.LEADERBOARD_KV.get(gameCfg.kvKey);
     const scores: LeaderboardEntry[] = raw ? JSON.parse(raw) : [];
+    const entryId = crypto.randomUUID();
+    const entryDate = new Date().toISOString().slice(0, 10);
     scores.push({
-      id: crypto.randomUUID(),
+      id: entryId,
       name,
       score,
-      date: new Date().toISOString().slice(0, 10),
+      date: entryDate,
     });
     scores.sort((a, b) => b.score - a.score);
     const top10 = scores.slice(0, 10);
 
     await env.LEADERBOARD_KV.put(gameCfg.kvKey, JSON.stringify(top10));
+
+    if (env.RESEND_API_KEY && env.TO_EMAIL) {
+      const rankIdx = top10.findIndex((s) => s.id === entryId);
+      const rank = rankIdx >= 0 ? rankIdx + 1 : null;
+      const cf = (request as Request & { cf?: { country?: string; city?: string } }).cf;
+      const location = [cf?.city, cf?.country].filter(Boolean).join(', ') || 'Bilinmiyor';
+      const deleteUrl = env.ADMIN_SECRET
+        ? `${url.origin}/leaderboard/delete?game=${encodeURIComponent(gameCfg.key)}&id=${encodeURIComponent(entryId)}&sig=${await signDeleteToken(env.ADMIN_SECRET, gameCfg.key, entryId)}`
+        : '';
+
+      ctx.waitUntil(
+        sendResendEmail(env.RESEND_API_KEY, {
+          from: env.FROM_EMAIL,
+          to: [env.TO_EMAIL],
+          subject: `[Skor] ${gameCfg.label} — ${name}: ${score}`,
+          text: `Oyun: ${gameCfg.label}\nRumuz: ${name}\nSkor: ${score}\nKonum: ${location} (${ip})\n${deleteUrl ? `\nBu skoru sil: ${deleteUrl}` : ''}`,
+          html: buildScoreEmailHtml({
+            gameLabel: gameCfg.label,
+            name,
+            score,
+            rank,
+            location,
+            ip,
+            date: entryDate,
+            deleteUrl,
+          }),
+        })
+      );
+    }
+
     return jsonResponse({ scores: top10 }, 200, headers);
   }
 
@@ -431,7 +565,7 @@ async function handleCoffee(request: Request, env: Env, headers: HeadersInit, ip
 }
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const origin = request.headers.get('Origin') || '';
     const headers = corsHeaders(origin, env.ALLOWED_ORIGIN);
     const url = new URL(request.url);
@@ -441,8 +575,12 @@ export default {
       return new Response(null, { status: 204, headers });
     }
 
+    if (url.pathname === '/leaderboard/delete' && request.method === 'GET') {
+      return handleLeaderboardDeleteLink(request, env);
+    }
+
     if (url.pathname === '/leaderboard') {
-      return handleLeaderboard(request, env, headers, ip);
+      return handleLeaderboard(request, env, headers, ip, ctx);
     }
 
     if (url.pathname === '/coffee' || url.pathname === '/coffee/logs') {

@@ -3,6 +3,7 @@ import '../styles/global.css';
 import SEOHead, { type BreadcrumbItem } from '../components/SEOHead.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import CvRequestModal from '../components/CvRequestModal.astro';
 import { LOCALE_META, type Locale, type RouteKey } from '../i18n/config';
 
 interface Props {
@@ -47,6 +48,7 @@ const { dir } = LOCALE_META[locale];
       <slot />
     </main>
     <Footer locale={locale} />
+    <CvRequestModal locale={locale} />
 
     <script is:inline>
       (function () {

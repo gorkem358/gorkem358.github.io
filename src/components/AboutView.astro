@@ -1,5 +1,4 @@
 ---
-import { SITE } from '../config/site';
 import { STACK_GROUPS } from '../config/stack';
 import type { Locale } from '../i18n/config';
 import { getDictionary, getLocalizedPath } from '../i18n/utils';
@@ -21,9 +20,9 @@ const stackGroups = STACK_GROUPS;
     <p class="page-subtitle">{t.about.intro}</p>
 
     <div class="about-actions">
-      <a href={SITE.cvPath} download="ArslanGorkemSimsek-CV.pdf" class="btn btn--primary">
-        {t.about.ctaCv} ↓
-      </a>
+      <button type="button" class="btn btn--primary" data-cv-open>
+        {t.about.ctaCv} →
+      </button>
       <a href={getLocalizedPath('contact', locale)} class="btn btn--sky">
         {t.hero.ctaContact} →
       </a>

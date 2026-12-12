@@ -5,7 +5,6 @@ export const SITE = {
   url: 'https://arslangorkemsimsek.com.tr',
   email: 'arslangorkemsimsek@gmail.com',
   location: 'İzmir, Türkiye',
-  cvPath: '/ArslanGorkemSimsek.pdf',
   social: {
     github: 'https://github.com/gorkem358',
     linkedin: 'https://www.linkedin.com/in/arslangorkemsimsek',

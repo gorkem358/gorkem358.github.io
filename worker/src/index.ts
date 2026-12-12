@@ -564,6 +564,122 @@ async function handleCoffee(request: Request, env: Env, headers: HeadersInit, ip
   return jsonResponse({ error: 'Method Not Allowed' }, 405, headers);
 }
 
+function buildCvRequestOwnerHtml(params: {
+  email: string;
+  locale: 'tr' | 'en';
+  ip: string;
+  location: string;
+}): string {
+  const safeEmail = escapeHtml(params.email);
+  const body = `
+    <p style="margin:0 0 6px;font-size:12px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#52525b;">Yeni CV Talebi</p>
+    <h1 style="margin:0 0 18px;font-size:22px;line-height:1.3;color:#18181b;">Bir ziyaretçi CV istedi</h1>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#f4efe6;border:2px solid #18181b;border-radius:12px;margin-bottom:22px;">
+      <tr>
+        <td style="padding:14px 18px;font-size:14px;line-height:1.8;">
+          <strong>E-posta:</strong> <a href="mailto:${safeEmail}" style="color:#18181b;text-decoration:underline;">${safeEmail}</a><br />
+          <strong>Dil:</strong> ${params.locale.toUpperCase()}<br />
+          <strong>Konum / IP:</strong> ${escapeHtml(params.location)} &bull; ${escapeHtml(params.ip)}
+        </td>
+      </tr>
+    </table>
+    <a href="mailto:${safeEmail}?subject=${encodeURIComponent('CV — Arslan Görkem Şimşek')}" style="display:inline-block;padding:12px 22px;background-color:#facc15;color:#18181b;font-weight:800;font-size:14px;text-decoration:none;border:2px solid #18181b;border-radius:999px;">CV’yi Bu Adrese Gönder &rarr;</a>
+  `;
+  return wrapEmailLayout(
+    `CV Talebi: ${params.email}`,
+    body,
+    'Bu bildirim <a href="https://arslangorkemsimsek.com.tr" style="color:#18181b;font-weight:700;">arslangorkemsimsek.com.tr</a> üzerindeki CV talep formu üzerinden geldi.'
+  );
+}
+
+function buildCvRequestAutoReplyHtml(email: string, locale: 'tr' | 'en'): string {
+  if (locale === 'en') {
+    const body = `
+      <p style="margin:0 0 8px;font-size:12px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#059669;">CV Request Received</p>
+      <h1 style="margin:0 0 14px;font-size:22px;line-height:1.3;color:#18181b;">Thanks for your interest!</h1>
+      <p style="margin:0 0 14px;font-size:15px;line-height:1.65;color:#3f3f46;">
+        I received your CV request for <strong>${escapeHtml(email)}</strong>. I’ll send my resume to this address shortly.
+      </p>
+      <p style="margin:0;font-size:15px;line-height:1.65;color:#3f3f46;">
+        Best regards,<br /><strong style="color:#18181b;">Arslan Görkem Şimşek</strong>
+      </p>
+    `;
+    return wrapEmailLayout('CV request received', body, 'Automated confirmation from arslangorkemsimsek.com.tr');
+  }
+
+  const body = `
+    <p style="margin:0 0 8px;font-size:12px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#059669;">CV Talebin Alındı</p>
+    <h1 style="margin:0 0 14px;font-size:22px;line-height:1.3;color:#18181b;">İlgin için teşekkürler!</h1>
+    <p style="margin:0 0 14px;font-size:15px;line-height:1.65;color:#3f3f46;">
+      <strong>${escapeHtml(email)}</strong> adresine CV talebin ulaştı. Özgeçmişimi en kısa sürede bu adrese göndereceğim.
+    </p>
+    <p style="margin:0;font-size:15px;line-height:1.65;color:#3f3f46;">
+      Sevgiler,<br /><strong style="color:#18181b;">Arslan Görkem Şimşek</strong>
+    </p>
+  `;
+  return wrapEmailLayout('CV talebin alındı', body, 'Bu otomatik onay arslangorkemsimsek.com.tr üzerinden gönderildi.');
+}
+
+async function handleCvRequest(
+  request: Request,
+  env: Env,
+  headers: HeadersInit,
+  ip: string
+): Promise<Response> {
+  let payload: { email?: string; website?: string; locale?: string };
+  try {
+    payload = (await request.json()) as { email?: string; website?: string; locale?: string };
+  } catch {
+    return jsonResponse({ error: 'Invalid JSON' }, 400, headers);
+  }
+
+  const locale = payload.locale === 'en' ? 'en' : 'tr';
+  const msg = MESSAGES[locale];
+
+  if (payload.website && payload.website.trim().length > 0) {
+    return jsonResponse({ ok: true }, 200, headers);
+  }
+
+  if (!checkRateLimit(ip)) {
+    return jsonResponse({ error: msg.rateLimited }, 429, headers);
+  }
+
+  const email = (payload.email || '').trim();
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailRegex.test(email) || email.length > 150) {
+    return jsonResponse({ error: msg.invalidInput }, 400, headers);
+  }
+
+  const cf = (request as Request & { cf?: { country?: string; city?: string } }).cf;
+  const location = [cf?.city, cf?.country].filter(Boolean).join(', ') || 'Bilinmiyor';
+
+  const ownerSent = await sendResendEmail(env.RESEND_API_KEY, {
+    from: env.FROM_EMAIL,
+    to: [env.TO_EMAIL],
+    reply_to: email,
+    subject: `[CV Talebi] ${email}`,
+    text: `Yeni CV talebi\nE-posta: ${email}\nDil: ${locale}\nKonum: ${location}\nIP: ${ip}`,
+    html: buildCvRequestOwnerHtml({ email, locale, ip, location }),
+  });
+
+  if (!ownerSent) {
+    return jsonResponse({ error: msg.sendFailed }, 502, headers);
+  }
+
+  await sendResendEmail(env.RESEND_API_KEY, {
+    from: env.FROM_EMAIL,
+    to: [email],
+    subject: locale === 'en' ? 'CV request received — Arslan Görkem Şimşek' : 'CV talebin alındı — Arslan Görkem Şimşek',
+    text:
+      locale === 'en'
+        ? `Hi,\n\nI received your CV request. I’ll send my resume to ${email} shortly.\n\nBest,\nArslan Görkem Şimşek`
+        : `Merhaba,\n\nCV talebin alındı. Özgeçmişimi en kısa sürede ${email} adresine göndereceğim.\n\nSevgiler,\nArslan Görkem Şimşek`,
+    html: buildCvRequestAutoReplyHtml(email, locale),
+  });
+
+  return jsonResponse({ ok: true }, 200, headers);
+}
+
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const origin = request.headers.get('Origin') || '';
@@ -585,6 +701,13 @@ export default {
 
     if (url.pathname === '/coffee' || url.pathname === '/coffee/logs') {
       return handleCoffee(request, env, headers, ip);
+    }
+
+    if (url.pathname === '/cv-request') {
+      if (request.method !== 'POST') {
+        return jsonResponse({ error: 'Method Not Allowed' }, 405, headers);
+      }
+      return handleCvRequest(request, env, headers, ip);
     }
 
     if (request.method !== 'POST') {

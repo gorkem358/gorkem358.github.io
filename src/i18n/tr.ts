@@ -8,7 +8,7 @@ export const tr = {
       'Merhaba, ben Arslan Görkem Şimşek. İzmir’de yaşayan, web alanında çalışan bir yazılım geliştiriciyim.',
     aboutTitle: 'Hakkımda — Arslan Görkem Şimşek',
     aboutDescription:
-      'Arslan Görkem Şimşek’in PayTR, HotelRunner, Yonca Gıda ve ajans deneyimleri, kullandığı teknolojiler, eğitimi ve güncel CV’si.',
+      'Arslan Görkem Şimşek’in PayTR, HotelRunner, Yonca Gıda ve ajans deneyimleri, kullandığı teknolojiler ve eğitimi.',
     projectsTitle: 'Projeler — Arslan Görkem Şimşek',
     projectsDescription:
       'Geliştirdiğim web platformları, backend mimarileri ve açık kaynak araçlar.',
@@ -52,7 +52,7 @@ export const tr = {
     ],
     ctaProjects: 'Projelere Göz At',
     ctaContact: 'Mesaj At',
-    ctaCv: 'CV İndir (PDF)',
+    ctaCv: 'CV İste',
   },
   terminal: {
     title: 'gorkem@izmir ~ zsh',
@@ -130,7 +130,7 @@ export const tr = {
       'Şu an PayTR bünyesinde fiziksel POS ürününün backend servislerini geliştiriyorum: gerçek zamanlı kart işlemleri, banka entegrasyonları, iade/iptal akışları ve gün sonu (settlement) süreçleri. Öncesinde HotelRunner’da Ruby on Rails ile core projede rezervasyon platformu entegrasyonları geliştirdim; PayTR’de iç CRM & Elasticsearch tarafında, Yonca Gıda’da B2B/IT süreçlerinde ve Frontal Creative Agency’de çok sayıda web projesinde görev aldım.',
     storyP2:
       'Her projenin yeni bir şey öğrettiğine inanıyorum. Veritabanı normalizasyonu, doğru indeksleme ve temiz mimari kadar; kullanıcıyı gülümseten muzip detayları da seviyorum.',
-    ctaCv: 'Özgeçmişimi İndir (PDF)',
+    ctaCv: 'CV İste',
     experienceTitle: 'Deneyim',
     experiences: [
       {
@@ -366,7 +366,21 @@ export const tr = {
   footer: {
     builtWith: 'Bol kahve, temiz kod ve sıfır sıkıcılık ile yapıldı.',
     rights: 'Tüm hakları saklıdır.',
-    downloadCv: 'CV (PDF)',
+    downloadCv: 'CV İste',
+  },
+  cvRequest: {
+    eyebrow: 'ÖZGEÇMİŞ',
+    title: 'CV’ni talep et',
+    desc: 'E-posta adresini bırak; özgeçmişimi doğrudan sana göndereyim.',
+    emailLabel: 'E-posta adresin',
+    emailPlaceholder: 'ornek@eposta.com',
+    submit: 'CV Talep Et',
+    sending: 'Gönderiliyor...',
+    success: 'Talebin alındı! CV’yi en kısa sürede e-posta adresine ileteceğim.',
+    error: 'Talep gönderilemedi. Biraz sonra tekrar dene veya iletişim formunu kullan.',
+    notConfigured: 'CV talebi servisi henüz bağlanmadı. Lütfen iletişim formundan yaz.',
+    validation: 'Lütfen geçerli bir e-posta adresi gir.',
+    close: 'Kapat',
   },
   breadcrumbs: {
     home: 'Ana Sayfa',

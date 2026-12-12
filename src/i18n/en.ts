@@ -8,7 +8,7 @@ export const en = {
       'Hello, I’m Arslan Görkem Şimşek, a software developer based in İzmir, Türkiye, working in web development.',
     aboutTitle: 'About — Arslan Görkem Şimşek',
     aboutDescription:
-      'Arslan Görkem Şimşek’s experience at PayTR, HotelRunner, Yonca Food, and agencies — plus tech stack, education, and downloadable CV.',
+      'Arslan Görkem Şimşek’s experience at PayTR, HotelRunner, Yonca Food, and agencies — plus tech stack and education.',
     projectsTitle: 'Projects — Arslan Görkem Şimşek',
     projectsDescription:
       'Web platforms, backend architectures, and open-source tools I have built.',
@@ -52,7 +52,7 @@ export const en = {
     ],
     ctaProjects: 'Explore Projects',
     ctaContact: 'Say Hi',
-    ctaCv: 'Download CV (PDF)',
+    ctaCv: 'Request CV',
   },
   terminal: {
     title: 'gorkem@izmir ~ zsh',
@@ -131,7 +131,7 @@ export const en = {
       'I’m currently developing backend services for PayTR’s physical POS product — handling real-time card transactions, bank integrations, refund/reversal flows, settlement, and secure payment APIs. Previously, I built reservation platform integrations on the core Ruby on Rails project at HotelRunner, worked on internal CRM & Elasticsearch search at PayTR, B2B/IT systems at Yonca Food, and numerous client projects at Frontal Creative Agency.',
     storyP2:
       'I believe every project teaches us something new. As much as I care about database normalization, indexing, and clean architecture, I also love adding playful touches that make people smile.',
-    ctaCv: 'Download My CV (PDF)',
+    ctaCv: 'Request CV',
     experienceTitle: 'Experience',
     experiences: [
       {
@@ -367,7 +367,21 @@ export const en = {
   footer: {
     builtWith: 'Built with good coffee, clean code, and zero boredom.',
     rights: 'All rights reserved.',
-    downloadCv: 'CV (PDF)',
+    downloadCv: 'Request CV',
+  },
+  cvRequest: {
+    eyebrow: 'RESUME',
+    title: 'Request my CV',
+    desc: 'Leave your email and I’ll send my resume directly to you.',
+    emailLabel: 'Your email',
+    emailPlaceholder: 'you@example.com',
+    submit: 'Request CV',
+    sending: 'Sending...',
+    success: 'Request received! I’ll email the CV to you shortly.',
+    error: 'Couldn’t send the request. Please try again or use the contact form.',
+    notConfigured: 'CV request service isn’t connected yet. Please use the contact form.',
+    validation: 'Please enter a valid email address.',
+    close: 'Close',
   },
   breadcrumbs: {
     home: 'Home',

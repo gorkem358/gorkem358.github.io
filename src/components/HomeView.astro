@@ -52,9 +52,9 @@ const terminalCommands = [...Object.keys(t.terminal.commands), 'joke', 'secret']
         <a href={getLocalizedPath('projects', locale)} class="btn btn--primary">
           {t.hero.ctaProjects} →
         </a>
-        <a href={SITE.cvPath} download="ArslanGorkemSimsek-CV.pdf" class="btn btn--sky">
-          {t.hero.ctaCv} ↓
-        </a>
+        <button type="button" class="btn btn--sky" data-cv-open>
+          {t.hero.ctaCv} →
+        </button>
         <a href={getLocalizedPath('contact', locale)} class="btn">
           {t.hero.ctaContact}
         </a>

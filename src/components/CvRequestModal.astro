@@ -1,0 +1,296 @@
+---
+import { SITE } from '../config/site';
+import type { Locale } from '../i18n/config';
+import { getDictionary } from '../i18n/utils';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getDictionary(locale);
+---
+
+<dialog
+  class="cv-dialog"
+  data-cv-dialog
+  data-endpoint={SITE.contact.workerEndpoint}
+  data-locale={locale}
+  data-msg-sending={t.cvRequest.sending}
+  data-msg-submit={t.cvRequest.submit}
+  data-msg-success={t.cvRequest.success}
+  data-msg-error={t.cvRequest.error}
+  data-msg-not-configured={t.cvRequest.notConfigured}
+  data-msg-validation={t.cvRequest.validation}
+>
+  <form class="cv-dialog-card" data-cv-form>
+    <button type="button" class="cv-close" data-cv-close aria-label={t.cvRequest.close}>×</button>
+    <p class="cv-eyebrow">{t.cvRequest.eyebrow}</p>
+    <h2 class="cv-title">{t.cvRequest.title}</h2>
+    <p class="cv-desc">{t.cvRequest.desc}</p>
+
+    <div class="hp-field" aria-hidden="true">
+      <label for="cv-website">Website</label>
+      <input type="text" id="cv-website" name="website" tabindex="-1" autocomplete="off" />
+    </div>
+
+    <label class="cv-label" for="cv-email">{t.cvRequest.emailLabel}</label>
+    <input
+      id="cv-email"
+      name="email"
+      type="email"
+      required
+      maxlength="150"
+      placeholder={t.cvRequest.emailPlaceholder}
+      class="cv-input"
+      data-cv-email
+    />
+
+    <button type="submit" class="btn btn--primary cv-submit" data-cv-submit>
+      {t.cvRequest.submit}
+    </button>
+    <p class="cv-status" data-cv-status hidden></p>
+  </form>
+</dialog>
+
+<script is:inline>
+  (function () {
+    const dialog = document.querySelector('[data-cv-dialog]');
+    if (!dialog) return;
+
+    const form = dialog.querySelector('[data-cv-form]');
+    const emailInput = dialog.querySelector('[data-cv-email]');
+    const websiteInput = dialog.querySelector('input[name="website"]');
+    const submitBtn = dialog.querySelector('[data-cv-submit]');
+    const statusEl = dialog.querySelector('[data-cv-status]');
+    const endpoint = dialog.getAttribute('data-endpoint') || '';
+    const locale = dialog.getAttribute('data-locale') || 'tr';
+    const msgSending = dialog.getAttribute('data-msg-sending') || '';
+    const msgSubmit = dialog.getAttribute('data-msg-submit') || '';
+    const msgSuccess = dialog.getAttribute('data-msg-success') || '';
+    const msgError = dialog.getAttribute('data-msg-error') || '';
+    const msgNotConfigured = dialog.getAttribute('data-msg-not-configured') || '';
+    const msgValidation = dialog.getAttribute('data-msg-validation') || '';
+
+    const openers = document.querySelectorAll('[data-cv-open]');
+    const closers = dialog.querySelectorAll('[data-cv-close]');
+
+    const setStatus = (text, type) => {
+      if (!statusEl) return;
+      if (!text) {
+        statusEl.setAttribute('hidden', '');
+        statusEl.textContent = '';
+        statusEl.className = 'cv-status';
+        return;
+      }
+      statusEl.hidden = false;
+      statusEl.removeAttribute('hidden');
+      statusEl.textContent = text;
+      statusEl.className = `cv-status cv-status--${type || 'info'}`;
+    };
+
+    const openDialog = () => {
+      setStatus('');
+      if (emailInput) emailInput.value = '';
+      if (websiteInput) websiteInput.value = '';
+      if (typeof dialog.showModal === 'function') dialog.showModal();
+      else dialog.setAttribute('open', '');
+      emailInput?.focus();
+    };
+
+    const closeDialog = () => {
+      if (typeof dialog.close === 'function') dialog.close();
+      else dialog.removeAttribute('open');
+    };
+
+    openers.forEach((btn) => btn.addEventListener('click', openDialog));
+    closers.forEach((btn) => btn.addEventListener('click', closeDialog));
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) closeDialog();
+    });
+
+    form?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = (emailInput?.value || '').trim();
+      const website = (websiteInput?.value || '').trim();
+      const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+      if (!emailOk) {
+        setStatus(msgValidation, 'error');
+        return;
+      }
+      if (!endpoint) {
+        setStatus(msgNotConfigured, 'error');
+        return;
+      }
+
+      if (submitBtn) {
+        submitBtn.setAttribute('disabled', 'true');
+        submitBtn.textContent = msgSending;
+      }
+      setStatus('');
+
+      try {
+        const res = await fetch(`${endpoint.replace(/\/$/, '')}/cv-request`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, website, locale }),
+        });
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          throw new Error(data.error || msgError);
+        }
+        setStatus(msgSuccess, 'success');
+        if (emailInput) emailInput.value = '';
+      } catch (err) {
+        setStatus(err?.message || msgError, 'error');
+      } finally {
+        if (submitBtn) {
+          submitBtn.removeAttribute('disabled');
+          submitBtn.textContent = msgSubmit;
+        }
+      }
+    });
+  })();
+</script>
+
+<style>
+  .cv-dialog {
+    border: none;
+    padding: 0;
+    background: transparent;
+    color: var(--text);
+    max-width: min(440px, calc(100vw - 2rem));
+  }
+
+  .cv-dialog::backdrop {
+    background: rgba(17, 17, 21, 0.72);
+    backdrop-filter: blur(6px);
+  }
+
+  .cv-dialog-card {
+    position: relative;
+    margin: 0;
+    padding: 1.75rem 1.55rem 1.5rem;
+    background: var(--bg-elevated);
+    color: var(--text);
+    border: 2.5px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: 8px 8px 0 var(--shadow-color);
+  }
+
+  .cv-close {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.85rem;
+    display: inline-grid;
+    place-items: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    border: 2px solid var(--border);
+    border-radius: 999px;
+    background: var(--bg-muted);
+    color: var(--text);
+    font-size: 1.25rem;
+    font-weight: 900;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .cv-close:hover {
+    background: var(--accent-yellow);
+    color: #18181b;
+  }
+
+  .cv-eyebrow {
+    margin: 0 0 0.4rem;
+    padding-right: 2.2rem;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .cv-title {
+    margin: 0 0 0.6rem;
+    padding-right: 2rem;
+    font-size: 1.4rem;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  .cv-desc {
+    margin: 0 0 1.15rem;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    line-height: 1.55;
+  }
+
+  .cv-label {
+    display: block;
+    margin-bottom: 0.45rem;
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .cv-input {
+    width: 100%;
+    margin-bottom: 1rem;
+    padding: 0.8rem 0.95rem;
+    font-weight: 600;
+    font-size: 0.98rem;
+    color: var(--text);
+    background: var(--bg);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    caret-color: var(--text);
+  }
+
+  .cv-input::placeholder {
+    color: var(--text-muted);
+    opacity: 0.85;
+  }
+
+  .cv-input:focus {
+    outline: 2px solid var(--accent-sky);
+    outline-offset: 1px;
+  }
+
+  .cv-submit {
+    width: 100%;
+  }
+
+  .cv-status {
+    margin: 0.9rem 0 0;
+    font-size: 0.92rem;
+    font-weight: 700;
+    line-height: 1.45;
+  }
+
+  .cv-status--success {
+    color: #34d399;
+  }
+
+  .cv-status--error {
+    color: #fb7185;
+  }
+
+  :global([data-theme='light']) .cv-status--success {
+    color: #047857;
+  }
+
+  :global([data-theme='light']) .cv-status--error {
+    color: #be123c;
+  }
+
+  .hp-field {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+</style>

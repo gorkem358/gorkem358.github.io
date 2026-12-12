@@ -26,9 +26,9 @@ const year = new Date().getFullYear();
       <a href={SITE.social.linkedin} target="_blank" rel="noopener noreferrer" class="footer-link">
         LinkedIn
       </a>
-      <a href={SITE.cvPath} download="ArslanGorkemSimsek-CV.pdf" class="footer-link">
-        {t.footer.downloadCv} ↓
-      </a>
+      <button type="button" class="footer-link" data-cv-open>
+        {t.footer.downloadCv} →
+      </button>
       <a href={getLocalizedPath('contact', locale)} class="footer-link">
         {t.nav.contact}
       </a>
@@ -78,6 +78,9 @@ const year = new Date().getFullYear();
     border: 2px solid var(--border);
     border-radius: 999px;
     background: var(--bg-muted);
+    color: inherit;
+    cursor: pointer;
+    font-family: inherit;
     transition: transform 0.2s var(--ease-spring), background-color 0.2s ease;
   }
 

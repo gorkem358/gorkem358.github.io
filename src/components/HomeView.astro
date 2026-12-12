@@ -155,6 +155,7 @@ const terminalCommands = [...Object.keys(t.terminal.commands), 'joke', 'secret']
       data-coffee-widget
       data-coffee-endpoint={coffeeEndpoint}
       data-reactions={JSON.stringify(t.bento.coffeeReactions)}
+      data-error-reactions={JSON.stringify(t.bento.coffeeErrorReactions)}
     >
       <div class="coffee-top">
         <h2>{t.bento.coffeeTitle}</h2>
@@ -308,18 +309,23 @@ const terminalCommands = [...Object.keys(t.terminal.commands), 'joke', 'secret']
       const totalEl = coffeeWidget.querySelector('[data-coffee-total]');
       const msgEl = coffeeWidget.querySelector('[data-coffee-msg]');
       const reactions = JSON.parse(coffeeWidget.getAttribute('data-reactions') || '[]');
+      const errorReactions = JSON.parse(coffeeWidget.getAttribute('data-error-reactions') || '[]');
       const coffeeApi = coffeeWidget.getAttribute('data-coffee-endpoint') || '';
-      let lastReactionIdx = -1;
+      let pending = false;
+      const successIdx = { value: -1 };
+      const errorIdx = { value: -1 };
 
-      const pickCoffeeReaction = () => {
-        if (!reactions.length) return '';
-        let nextIdx = Math.floor(Math.random() * reactions.length);
-        if (reactions.length > 1 && nextIdx === lastReactionIdx) {
-          nextIdx = (nextIdx + 1) % reactions.length;
+      const pickFrom = (list, lastIdxRef) => {
+        if (!list.length) return '';
+        let nextIdx = Math.floor(Math.random() * list.length);
+        if (list.length > 1 && nextIdx === lastIdxRef.value) {
+          nextIdx = (nextIdx + 1) % list.length;
         }
-        lastReactionIdx = nextIdx;
-        return reactions[nextIdx];
+        lastIdxRef.value = nextIdx;
+        return list[nextIdx];
       };
+      const pickCoffeeReaction = () => pickFrom(reactions, successIdx);
+      const pickCoffeeError = () => pickFrom(errorReactions, errorIdx);
 
       const todayKey = new Date().toISOString().slice(0, 10);
       const readLocal = () => {
@@ -352,36 +358,63 @@ const terminalCommands = [...Object.keys(t.terminal.commands), 'joke', 'secret']
       }
 
       btn?.addEventListener('click', async (e) => {
-        const rect = e.currentTarget.getBoundingClientRect();
-        launchConfetti(rect.left + rect.width / 2, rect.top);
-        if (msgEl) msgEl.textContent = pickCoffeeReaction();
+        if (pending) return;
 
-        stats.today += 1;
-        stats.total += 1;
-        renderStats(stats.today, stats.total);
-        writeLocal(stats.today, stats.total);
-
-        if (coffeeApi) {
-          const nickname = localStorage.getItem('snake-nickname') || '';
-          try {
-            const res = await fetch(coffeeApi, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                nickname,
-                page: window.location.pathname,
-              }),
-            });
-            if (res.ok) {
-              const data = await res.json();
-              if (typeof data.today === 'number' && typeof data.total === 'number') {
-                stats = { today: data.today, total: data.total };
-                renderStats(stats.today, stats.total);
-              }
-            }
-          } catch {
-            // keep optimistic local state
+        const showError = () => {
+          if (msgEl) {
+            msgEl.textContent = pickCoffeeError() || 'Kahve şu an gelmedi, sonra tekrar dene.';
+            msgEl.classList.add('is-error');
           }
+        };
+        const showSuccess = () => {
+          if (msgEl) {
+            msgEl.textContent = pickCoffeeReaction();
+            msgEl.classList.remove('is-error');
+          }
+          const rect = e.currentTarget.getBoundingClientRect();
+          launchConfetti(rect.left + rect.width / 2, rect.top);
+        };
+
+        if (!coffeeApi) {
+          stats.today += 1;
+          stats.total += 1;
+          renderStats(stats.today, stats.total);
+          writeLocal(stats.today, stats.total);
+          showSuccess();
+          return;
+        }
+
+        pending = true;
+        btn?.setAttribute('disabled', 'true');
+        try {
+          const nickname = localStorage.getItem('snake-nickname') || '';
+          const res = await fetch(coffeeApi, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              nickname,
+              page: window.location.pathname,
+            }),
+          });
+          if (!res.ok) {
+            showError();
+            return;
+          }
+          const data = await res.json().catch(() => ({}));
+          if (typeof data.today === 'number' && typeof data.total === 'number') {
+            stats = { today: data.today, total: data.total };
+          } else {
+            stats.today += 1;
+            stats.total += 1;
+          }
+          renderStats(stats.today, stats.total);
+          writeLocal(stats.today, stats.total);
+          showSuccess();
+        } catch {
+          showError();
+        } finally {
+          pending = false;
+          btn?.removeAttribute('disabled');
         }
       });
     }
@@ -757,6 +790,14 @@ const terminalCommands = [...Object.keys(t.terminal.commands), 'joke', 'secret']
     display: flex;
     align-items: center;
     margin: 0.5rem 0 1rem;
+  }
+
+  .coffee-msg.is-error {
+    color: #be123c;
+  }
+
+  [data-theme='dark'] .coffee-msg.is-error {
+    color: #fb7185;
   }
 
   .coffee-btn {

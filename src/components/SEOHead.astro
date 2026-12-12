@@ -69,7 +69,8 @@ const breadcrumbSchema =
           '@type': 'ListItem',
           position: idx + 1,
           name: item.name,
-          item: item.url,
+          // Google requires absolute URLs in BreadcrumbList item/@id
+          item: new URL(item.url, SITE.url).toString(),
         })),
       }
     : null;

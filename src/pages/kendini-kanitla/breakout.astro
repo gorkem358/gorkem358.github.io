@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import GameView from '../../components/GameView.astro';
-import { getDictionary, getLocalizedPath } from '../../i18n/utils';
+import { getDictionary, getCanonicalUrl } from '../../i18n/utils';
 
 const locale = 'tr';
 const t = getDictionary(locale);
@@ -14,9 +14,9 @@ const meta = t.game.games[1];
   title={`${meta.name} — ${t.meta.gameTitle}`}
   description={meta.desc}
   breadcrumbs={[
-    { name: t.breadcrumbs.home, url: getLocalizedPath('home', locale) },
-    { name: t.nav.game, url: getLocalizedPath('game', locale) },
-    { name: meta.name, url: getLocalizedPath('gameBreakout', locale) },
+    { name: t.breadcrumbs.home, url: getCanonicalUrl('home', locale) },
+    { name: t.nav.game, url: getCanonicalUrl('game', locale) },
+    { name: meta.name, url: getCanonicalUrl('gameBreakout', locale) },
   ]}
 >
   <GameView locale={locale} game="breakout" />

@@ -2,10 +2,10 @@ export const en = {
   meta: {
     siteTitle: 'Arslan Görkem Şimşek — Backend Developer',
     defaultDescription:
-      'Hello, I’m Arslan Görkem Şimşek, a software developer based in İzmir, Türkiye, working in web development.',
-    homeTitle: 'Arslan Görkem Şimşek — Backend Developer',
+      'Hello, I’m Arslan Görkem Şimşek (Görkem Şimşek), a software developer based in İzmir, Türkiye, working in web development.',
+    homeTitle: 'Arslan Görkem Şimşek (Görkem Şimşek) — Backend Developer',
     homeDescription:
-      'Hello, I’m Arslan Görkem Şimşek, a software developer based in İzmir, Türkiye, working in web development.',
+      'Hello, I’m Arslan Görkem Şimşek (Görkem Şimşek), a software developer based in İzmir, Türkiye, working in web development.',
     aboutTitle: 'About — Arslan Görkem Şimşek',
     aboutDescription:
       'Arslan Görkem Şimşek’s experience at PayTR, HotelRunner, Yonca Food, and agencies — plus tech stack and education.',
@@ -248,7 +248,7 @@ export const en = {
         category: 'Web',
         year: '2026',
         description:
-          'My personal website built with Astro, TR/EN i18n, technical SEO, Cloudflare Worker + Resend mail service, and a playful bento UI.',
+          'My personal portfolio site: multilingual setup, technical SEO, Cloudflare Worker contact service, and a playful bento UI.',
         tags: ['Astro', 'TypeScript', 'Cloudflare Workers', 'SEO'],
         github: '',
         live: '',

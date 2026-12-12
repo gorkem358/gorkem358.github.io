@@ -5,6 +5,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import CvRequestModal from '../components/CvRequestModal.astro';
 import { LOCALE_META, type Locale, type RouteKey } from '../i18n/config';
+import { SITE } from '../config/site';
 
 interface Props {
   locale: Locale;
@@ -17,6 +18,7 @@ interface Props {
 
 const { locale, route, title, description, noindex, breadcrumbs } = Astro.props;
 const { dir } = LOCALE_META[locale];
+const visitEndpoint = `${SITE.contact.workerEndpoint}/visit`;
 ---
 
 <!doctype html>
@@ -50,8 +52,27 @@ const { dir } = LOCALE_META[locale];
     <Footer locale={locale} />
     <CvRequestModal locale={locale} />
 
-    <script is:inline>
+    <script is:inline define:vars={{ visitEndpoint }}>
       (function () {
+        try {
+          const path = window.location.pathname;
+          const skipVisit = path === '/insights' || path === '/insights/';
+          if (!skipVisit && !sessionStorage.getItem('visit:logged')) {
+            sessionStorage.setItem('visit:logged', '1');
+            fetch(visitEndpoint, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                page: path + window.location.search,
+                referer: document.referrer || '',
+              }),
+              keepalive: true,
+            }).catch(() => {});
+          }
+        } catch {
+          // private mode / blocked storage
+        }
+
         const savedScroll = sessionStorage.getItem('lang-switch-scroll');
         if (savedScroll !== null) {
           sessionStorage.removeItem('lang-switch-scroll');

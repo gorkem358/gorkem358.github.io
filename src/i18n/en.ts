@@ -67,7 +67,7 @@ export const en = {
         'Arslan Görkem Şimşek — Backend Developer from İzmir (physical POS backend services at PayTR). Honorary full-stack thanks to AI.',
       skills:
         'Backend: PHP / Laravel / Ruby on Rails / GraphQL • Data: MySQL / Redis / Elasticsearch / RabbitMQ • DevOps: Docker / AWS / Cloudflare',
-      coffee: 'Daily coffee counter: 3 cups down. POS terminals & APIs running at 100% uptime.',
+      coffee: 'Daily coffee counter: 3 cups down. Servers & APIs running at 100% uptime.',
     },
     secrets: [
       'Secret badge unlocked! Confetti launched and your next SQL query just got 10x faster.',

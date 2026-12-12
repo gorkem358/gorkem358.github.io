@@ -1,3 +1,5 @@
+/// <reference types="@cloudflare/workers-types" />
+
 interface Env {
   ALLOWED_ORIGIN: string;
   FROM_EMAIL: string;
@@ -56,7 +58,7 @@ interface CoffeeLog extends VisitorMeta {
 
 interface ActivityEvent extends VisitorMeta {
   at: string;
-  type: 'contact' | 'cv' | 'score';
+  type: 'contact' | 'cv' | 'score' | 'visit';
   locale?: string;
   email?: string;
   name?: string;
@@ -78,12 +80,16 @@ type CfProperties = {
 
 const RATE_LIMIT_WINDOW_MS = 60_000;
 const RATE_LIMIT_MAX = 8;
+const COFFEE_RATE_LIMIT_MAX = 60;
 const COFFEE_STATS_KEY = 'coffee:stats';
 const COFFEE_LOGS_KEY = 'coffee:logs';
 const CONTACT_EVENTS_KEY = 'events:contact';
 const CV_EVENTS_KEY = 'events:cv';
 const SCORE_EVENTS_KEY = 'events:score';
+const VISIT_EVENTS_KEY = 'events:visit';
 const ipHits = new Map<string, { count: number; resetAt: number }>();
+const coffeeHits = new Map<string, { count: number; resetAt: number }>();
+const visitHits = new Map<string, { count: number; resetAt: number }>();
 
 function cleanText(value: string | null | undefined, max = 300): string {
   return (value || '').replace(/\s+/g, ' ').trim().slice(0, max);
@@ -95,7 +101,9 @@ function extractVisitorMeta(
   extras?: { page?: string; referer?: string }
 ): VisitorMeta {
   const cf = (request as Request & { cf?: CfProperties }).cf;
-  const headerReferer = cleanText(request.headers.get('Referer'), 400);
+  // Prefer client-sent landing referrer. Do not fall back to the Fetch Referer header —
+  // that is usually just the page making the API call, not the traffic source.
+  const referer = cleanText(extras?.referer, 400);
   return {
     ip,
     country: cf?.country || 'unknown',
@@ -109,14 +117,14 @@ function extractVisitorMeta(
     ua: cleanText(request.headers.get('User-Agent'), 220) || 'unknown',
     acceptLanguage: cleanText(request.headers.get('Accept-Language'), 80) || 'unknown',
     page: cleanText(extras?.page, 200) || 'unknown',
-    referer: cleanText(extras?.referer, 400) || headerReferer || 'unknown',
+    referer: referer || 'direct',
   };
 }
 
 function formatVisitorMetaText(meta: VisitorMeta): string {
   return [
     `Sayfa: ${meta.page}`,
-    `Referer: ${meta.referer}`,
+    `Geliş kaynağı: ${meta.referer}`,
     `Konum: ${meta.city}, ${meta.region}, ${meta.country}`,
     `ISP: ${meta.isp}`,
     `CF colo: ${meta.colo}`,
@@ -131,7 +139,7 @@ function formatVisitorMetaText(meta: VisitorMeta): string {
 function formatVisitorMetaHtml(meta: VisitorMeta): string {
   return `
     <strong>Sayfa:</strong> ${escapeHtml(meta.page)}<br />
-    <strong>Referer:</strong> ${escapeHtml(meta.referer)}<br />
+    <strong>Geliş kaynağı:</strong> ${escapeHtml(meta.referer)}<br />
     <strong>Konum:</strong> ${escapeHtml(`${meta.city}, ${meta.region}, ${meta.country}`)}<br />
     <strong>ISP:</strong> ${escapeHtml(meta.isp)}<br />
     <strong>CF colo / TZ:</strong> ${escapeHtml(meta.colo)} &bull; ${escapeHtml(meta.timezone)}<br />
@@ -140,6 +148,56 @@ function formatVisitorMetaHtml(meta: VisitorMeta): string {
     <strong>UA:</strong> ${escapeHtml(meta.ua)}<br />
     <strong>IP:</strong> ${escapeHtml(meta.ip)}
   `;
+}
+
+function checkVisitRateLimit(ip: string): boolean {
+  const now = Date.now();
+  const record = visitHits.get(ip);
+  if (!record || now > record.resetAt) {
+    visitHits.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
+    return true;
+  }
+  if (record.count >= 3) return false;
+  record.count += 1;
+  return true;
+}
+
+async function handleVisit(
+  request: Request,
+  env: Env,
+  headers: HeadersInit,
+  ip: string
+): Promise<Response> {
+  if (request.method !== 'POST') {
+    return jsonResponse({ error: 'Method Not Allowed' }, 405, headers);
+  }
+  if (!checkVisitRateLimit(ip)) {
+    return jsonResponse({ ok: true, limited: true }, 200, headers);
+  }
+
+  let page = '';
+  let referer = '';
+  try {
+    const body = (await request.json()) as { page?: string; referer?: string };
+    page = body.page || '';
+    referer = body.referer || '';
+  } catch {
+    // optional body
+  }
+
+  const meta = extractVisitorMeta(request, ip, { page, referer });
+  await pushEvent(
+    env,
+    VISIT_EVENTS_KEY,
+    {
+      ...meta,
+      at: new Date().toISOString(),
+      type: 'visit',
+    },
+    300
+  );
+
+  return jsonResponse({ ok: true }, 200, headers);
 }
 
 async function pushEvent(env: Env, key: string, event: ActivityEvent, limit = 100): Promise<void> {
@@ -201,6 +259,18 @@ function checkRateLimit(ip: string): boolean {
     return true;
   }
   if (record.count >= RATE_LIMIT_MAX) return false;
+  record.count += 1;
+  return true;
+}
+
+function checkCoffeeRateLimit(ip: string): boolean {
+  const now = Date.now();
+  const record = coffeeHits.get(ip);
+  if (!record || now > record.resetAt) {
+    coffeeHits.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
+    return true;
+  }
+  if (record.count >= COFFEE_RATE_LIMIT_MAX) return false;
   record.count += 1;
   return true;
 }
@@ -610,7 +680,13 @@ async function handleLeaderboard(
   return jsonResponse({ error: 'Method Not Allowed' }, 405, headers);
 }
 
-async function handleCoffee(request: Request, env: Env, headers: HeadersInit, ip: string): Promise<Response> {
+async function handleCoffee(
+  request: Request,
+  env: Env,
+  headers: HeadersInit,
+  ip: string,
+  ctx: ExecutionContext
+): Promise<Response> {
   if (!env.LEADERBOARD_KV) {
     return jsonResponse({ today: 0, total: 0 }, 200, headers);
   }
@@ -643,7 +719,7 @@ async function handleCoffee(request: Request, env: Env, headers: HeadersInit, ip
   }
 
   if (request.method === 'POST') {
-    if (!checkRateLimit(ip)) {
+    if (!checkCoffeeRateLimit(ip)) {
       return jsonResponse({ error: 'Too many requests' }, 429, headers);
     }
 
@@ -673,10 +749,15 @@ async function handleCoffee(request: Request, env: Env, headers: HeadersInit, ip
       nickname: nickname || '-',
     };
 
-    const rawLogs = await env.LEADERBOARD_KV.get(COFFEE_LOGS_KEY);
-    const logs: CoffeeLog[] = rawLogs ? JSON.parse(rawLogs) : [];
-    logs.unshift(logEntry);
-    await env.LEADERBOARD_KV.put(COFFEE_LOGS_KEY, JSON.stringify(logs.slice(0, 200)));
+    // Log write off the critical path so rapid clicks feel snappy.
+    ctx.waitUntil(
+      (async () => {
+        const rawLogs = await env.LEADERBOARD_KV!.get(COFFEE_LOGS_KEY);
+        const logs: CoffeeLog[] = rawLogs ? JSON.parse(rawLogs) : [];
+        logs.unshift(logEntry);
+        await env.LEADERBOARD_KV!.put(COFFEE_LOGS_KEY, JSON.stringify(logs.slice(0, 200)));
+      })()
+    );
 
     return jsonResponse({ today: current.today, total: current.total }, 200, headers);
   }
@@ -821,26 +902,42 @@ async function handleInsights(request: Request, env: Env, headers: HeadersInit):
     return jsonResponse({ error: 'KV not configured' }, 503, headers);
   }
 
-  const [coffeeStatsRaw, coffeeLogsRaw, contactRaw, cvRaw, scoreRaw, snakeRaw, breakoutRaw] =
-    await Promise.all([
-      env.LEADERBOARD_KV.get(COFFEE_STATS_KEY),
-      env.LEADERBOARD_KV.get(COFFEE_LOGS_KEY),
-      env.LEADERBOARD_KV.get(CONTACT_EVENTS_KEY),
-      env.LEADERBOARD_KV.get(CV_EVENTS_KEY),
-      env.LEADERBOARD_KV.get(SCORE_EVENTS_KEY),
-      env.LEADERBOARD_KV.get('snake:top10'),
-      env.LEADERBOARD_KV.get('breakout:top10'),
-    ]);
+  const [
+    coffeeStatsRaw,
+    coffeeLogsRaw,
+    contactRaw,
+    cvRaw,
+    scoreRaw,
+    visitRaw,
+    snakeRaw,
+    breakoutRaw,
+  ] = await Promise.all([
+    env.LEADERBOARD_KV.get(COFFEE_STATS_KEY),
+    env.LEADERBOARD_KV.get(COFFEE_LOGS_KEY),
+    env.LEADERBOARD_KV.get(CONTACT_EVENTS_KEY),
+    env.LEADERBOARD_KV.get(CV_EVENTS_KEY),
+    env.LEADERBOARD_KV.get(SCORE_EVENTS_KEY),
+    env.LEADERBOARD_KV.get(VISIT_EVENTS_KEY),
+    env.LEADERBOARD_KV.get('snake:top10'),
+    env.LEADERBOARD_KV.get('breakout:top10'),
+  ]);
 
   const coffeeLogs: CoffeeLog[] = coffeeLogsRaw ? JSON.parse(coffeeLogsRaw) : [];
   const contactEvents: ActivityEvent[] = contactRaw ? JSON.parse(contactRaw) : [];
   const cvEvents: ActivityEvent[] = cvRaw ? JSON.parse(cvRaw) : [];
   const scoreEvents: ActivityEvent[] = scoreRaw ? JSON.parse(scoreRaw) : [];
+  const visitEvents: ActivityEvent[] = visitRaw ? JSON.parse(visitRaw) : [];
 
   const countryCounts: Record<string, number> = {};
-  for (const log of coffeeLogs.slice(0, 100)) {
+  for (const log of visitEvents.slice(0, 200)) {
     const key = log.country || 'unknown';
     countryCounts[key] = (countryCounts[key] || 0) + 1;
+  }
+
+  const refererCounts: Record<string, number> = {};
+  for (const log of visitEvents.slice(0, 200)) {
+    const key = log.referer || 'direct';
+    refererCounts[key] = (refererCounts[key] || 0) + 1;
   }
 
   return jsonResponse(
@@ -849,10 +946,18 @@ async function handleInsights(request: Request, env: Env, headers: HeadersInit):
       coffee: {
         stats: coffeeStatsRaw ? JSON.parse(coffeeStatsRaw) : { today: 0, total: 0 },
         recent: coffeeLogs.slice(0, 30),
+      },
+      visits: {
+        count: visitEvents.length,
+        recent: visitEvents.slice(0, 50),
         topCountries: Object.entries(countryCounts)
           .sort((a, b) => b[1] - a[1])
-          .slice(0, 10)
+          .slice(0, 15)
           .map(([country, count]) => ({ country, count })),
+        topReferers: Object.entries(refererCounts)
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 20)
+          .map(([referer, count]) => ({ referer, count })),
       },
       leaderboards: {
         snake: snakeRaw ? JSON.parse(snakeRaw) : [],
@@ -889,7 +994,7 @@ export default {
     }
 
     if (url.pathname === '/coffee' || url.pathname === '/coffee/logs') {
-      return handleCoffee(request, env, headers, ip);
+      return handleCoffee(request, env, headers, ip, ctx);
     }
 
     if (url.pathname === '/cv-request') {
@@ -897,6 +1002,10 @@ export default {
         return jsonResponse({ error: 'Method Not Allowed' }, 405, headers);
       }
       return handleCvRequest(request, env, headers, ip);
+    }
+
+    if (url.pathname === '/visit') {
+      return handleVisit(request, env, headers, ip);
     }
 
     if (url.pathname === '/insights') {

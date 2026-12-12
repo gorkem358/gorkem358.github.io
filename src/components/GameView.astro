@@ -277,7 +277,6 @@ const backHref = getLocalizedPath('game', locale);
               name,
               score: lastScore,
               page: window.location.pathname,
-              referer: document.referrer || '',
             }),
           });
           if (res.ok) {

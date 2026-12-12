@@ -1,0 +1,240 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+
+const locale = 'tr';
+const insightsApi = `${SITE.contact.workerEndpoint}/insights`;
+---
+
+<BaseLayout
+  locale={locale}
+  title="Insights — Admin"
+  description="Private visitor insights"
+  noindex={true}
+>
+  <section class="section insights">
+    <div class="container insights__wrap">
+      <h1 class="page-title">Insights</h1>
+      <p class="page-subtitle">Misafir logları, geliş kaynakları ve son etkileşimler.</p>
+
+      <form class="insights__auth" data-insights-auth>
+        <label class="insights__label" for="insights-secret">ADMIN_SECRET</label>
+        <div class="insights__row">
+          <input
+            id="insights-secret"
+            class="insights__input"
+            type="password"
+            name="secret"
+            autocomplete="current-password"
+            placeholder="Bearer secret"
+            required
+          />
+          <button type="submit" class="btn btn--primary">Yükle</button>
+        </div>
+        <p class="insights__hint" data-insights-status hidden></p>
+      </form>
+
+      <div class="insights__panel" data-insights-panel hidden></div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline define:vars={{ insightsApi }}>
+  (function () {
+    const form = document.querySelector('[data-insights-auth]');
+    const panel = document.querySelector('[data-insights-panel]');
+    const status = document.querySelector('[data-insights-status]');
+    const input = document.querySelector('#insights-secret');
+    if (!(form instanceof HTMLFormElement) || !(panel instanceof HTMLElement) || !(input instanceof HTMLInputElement)) {
+      return;
+    }
+
+    const KEY = 'insights:secret';
+    const saved = sessionStorage.getItem(KEY);
+    if (saved) input.value = saved;
+
+    function esc(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function setStatus(message, isError) {
+      if (!(status instanceof HTMLElement)) return;
+      status.hidden = !message;
+      status.textContent = message || '';
+      status.classList.toggle('is-error', Boolean(isError));
+    }
+
+    function listBlock(title, rows) {
+      if (!rows.length) {
+        return `<section class="insights__block"><h2>${esc(title)}</h2><p class="insights__empty">Kayıt yok</p></section>`;
+      }
+      return `<section class="insights__block"><h2>${esc(title)}</h2><ul class="insights__list">${rows.join('')}</ul></section>`;
+    }
+
+    function render(data) {
+      const visits = data.visits?.recent || [];
+      const topReferers = data.visits?.topReferers || [];
+      const topCountries = data.visits?.topCountries || [];
+      const coffee = data.coffee?.recent || [];
+      const contact = data.recent?.contact || [];
+      const cv = data.recent?.cv || [];
+      const scores = data.recent?.scores || [];
+
+      const visitRows = visits.map((v) => {
+        return `<li><strong>${esc(v.at)}</strong> · ${esc(v.page)} · <em>${esc(v.referer)}</em> · ${esc(v.city)}, ${esc(v.country)} · ${esc(v.ip)}</li>`;
+      });
+      const refererRows = topReferers.map((r) => `<li><strong>${esc(r.count)}</strong> · ${esc(r.referer)}</li>`);
+      const countryRows = topCountries.map((c) => `<li><strong>${esc(c.count)}</strong> · ${esc(c.country)}</li>`);
+      const coffeeRows = coffee.map((c) => {
+        return `<li><strong>${esc(c.at)}</strong> · ${esc(c.nickname)} · ${esc(c.page)} · ${esc(c.city)}, ${esc(c.country)}</li>`;
+      });
+      const contactRows = contact.map((e) => {
+        return `<li><strong>${esc(e.at)}</strong> · ${esc(e.name)} &lt;${esc(e.email)}&gt; · ${esc(e.page)}</li>`;
+      });
+      const cvRows = cv.map((e) => `<li><strong>${esc(e.at)}</strong> · ${esc(e.email)} · ${esc(e.page)}</li>`);
+      const scoreRows = scores.map((e) => {
+        return `<li><strong>${esc(e.at)}</strong> · ${esc(e.game)} · ${esc(e.nickname || e.name)} · ${esc(e.score)} · ${esc(e.page)}</li>`;
+      });
+
+      panel.hidden = false;
+      panel.innerHTML = `
+        <p class="insights__meta">Üretilme: ${esc(data.generatedAt)} · Ziyaret kaydı: ${esc(data.visits?.count ?? 0)} · Kahve bugün/toplam: ${esc(data.coffee?.stats?.today ?? 0)}/${esc(data.coffee?.stats?.total ?? 0)}</p>
+        ${listBlock('Top geliş kaynakları', refererRows)}
+        ${listBlock('Top ülkeler', countryRows)}
+        ${listBlock('Son misafir girişleri', visitRows)}
+        ${listBlock('Son kahve logları', coffeeRows)}
+        ${listBlock('Son iletişim', contactRows)}
+        ${listBlock('Son CV talepleri', cvRows)}
+        ${listBlock('Son skorlar', scoreRows)}
+      `;
+    }
+
+    async function load(secret) {
+      setStatus('Yükleniyor…', false);
+      try {
+        const res = await fetch(insightsApi, {
+          headers: { Authorization: `Bearer ${secret}` },
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || `HTTP ${res.status}`);
+        }
+        sessionStorage.setItem(KEY, secret);
+        setStatus('Güncel', false);
+        render(data);
+      } catch (err) {
+        panel.hidden = true;
+        panel.innerHTML = '';
+        setStatus(err instanceof Error ? err.message : 'Yüklenemedi', true);
+      }
+    }
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const secret = input.value.trim();
+      if (!secret) return;
+      load(secret);
+    });
+
+    if (saved) load(saved);
+  })();
+</script>
+
+<style>
+  .insights__wrap {
+    max-width: 920px;
+  }
+
+  .insights__auth {
+    margin: 1.5rem 0 2rem;
+    padding: 1.25rem;
+    border: 2.5px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--bg-elevated);
+    box-shadow: 4px 4px 0 var(--shadow-color);
+  }
+
+  .insights__label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 0.5rem;
+  }
+
+  .insights__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .insights__input {
+    flex: 1 1 220px;
+    min-width: 0;
+    padding: 0.7rem 0.9rem;
+    border: 2px solid var(--border);
+    border-radius: 999px;
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+  }
+
+  .insights__hint {
+    margin: 0.75rem 0 0;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+
+  .insights__hint.is-error {
+    color: #e11d48;
+  }
+
+  .insights__meta {
+    margin: 0 0 1.25rem;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+
+  .insights__block {
+    margin-bottom: 1.75rem;
+  }
+
+  .insights__block h2 {
+    margin: 0 0 0.6rem;
+    font-size: 1.05rem;
+  }
+
+  .insights__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg-muted);
+    overflow: hidden;
+  }
+
+  .insights__list li {
+    padding: 0.65rem 0.85rem;
+    border-bottom: 1px solid var(--border-soft);
+    font-size: 0.88rem;
+    line-height: 1.45;
+    word-break: break-word;
+  }
+
+  .insights__list li:last-child {
+    border-bottom: 0;
+  }
+
+  .insights__empty {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+</style>

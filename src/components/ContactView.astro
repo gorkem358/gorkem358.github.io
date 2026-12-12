@@ -197,7 +197,6 @@ const hasTurnstile = Boolean(SITE.contact.turnstileSiteKey);
             locale: formData.get('locale'),
             website: formData.get('website'),
             page: window.location.pathname,
-            referer: document.referrer || '',
             turnstileToken,
           }),
         });

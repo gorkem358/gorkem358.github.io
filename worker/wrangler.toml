@@ -1,6 +1,10 @@
 name = "gorkemio-contact-worker"
 main = "src/index.ts"
 compatibility_date = "2026-04-01"
+workers_dev = true
+
+# Site is on GitHub Pages (not CF-proxied), so custom-domain Worker routes
+# never see traffic. Use workers.dev API + the Astro /insights admin page.
 
 [vars]
 ALLOWED_ORIGIN = "https://arslangorkemsimsek.com.tr"

@@ -37,7 +37,7 @@ export const tr = {
     langLabel: 'Dili değiştir',
   },
   hero: {
-    statusBadge: 'İzmir’de • Yeni fikirlere & kahveye açık',
+    statusBadge: 'İzmir’de • Yeni fikirlere ve kahveye açık',
     greeting: 'Selam, ben',
     name: 'Görkem',
     rolePrefix: 'Aslında',
@@ -67,7 +67,7 @@ export const tr = {
         'Arslan Görkem Şimşek — İzmir’den Backend Developer (PayTR’de fiziksel POS backend servisleri). AI sayesinde de fahri full-stack.',
       skills:
         'Backend: PHP / Laravel / Ruby on Rails / GraphQL • Data: MySQL / Redis / Elasticsearch / RabbitMQ • DevOps: Docker / AWS / Cloudflare',
-      coffee: 'Günlük kahve sayacı: 3. fincan devrildi. POS terminalleri ve API’ler %100 performansla ayakta.',
+      coffee: 'Günlük kahve sayacı: 3. fincan devrildi. Sunucular ve API’ler %100 performansla ayakta.',
     },
     secrets: [
       'Gizli rozet açıldı! Konfeti fırlatıldı ve bir sonraki SQL sorgun 10x hızlandı.',

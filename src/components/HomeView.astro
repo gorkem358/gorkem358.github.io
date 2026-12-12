@@ -370,7 +370,6 @@ const terminalCommands = [...Object.keys(t.terminal.commands), 'joke', 'secret']
               body: JSON.stringify({
                 nickname,
                 page: window.location.pathname,
-                referer: document.referrer || '',
               }),
             });
             if (res.ok) {

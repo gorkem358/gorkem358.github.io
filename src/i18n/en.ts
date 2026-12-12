@@ -64,7 +64,7 @@ export const en = {
     secretsEmpty: 'You’ve uncovered every single secret — nothing left to hide! 🕵️‍♂️',
     commands: {
       whoami:
-        'Arslan Görkem Şimşek — Backend Developer from İzmir (physical POS backend services at PayTR). Honorary full-stack thanks to AI.',
+        'Arslan Görkem Şimşek — Backend Developer from İzmir (physical POS backend services at PayTR).',
       skills:
         'Backend: PHP / Laravel / Ruby on Rails / GraphQL • Data: MySQL / Redis / Elasticsearch / RabbitMQ • DevOps: Docker / AWS / Cloudflare',
       coffee: 'Daily coffee counter: 3 cups down. Servers & APIs running at 100% uptime.',

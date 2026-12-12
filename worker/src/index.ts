@@ -111,9 +111,138 @@ async function verifyTurnstile(secret: string, token: string, ip: string): Promi
   return Boolean(data.success);
 }
 
+function escapeHtml(str: string): string {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function wrapEmailLayout(title: string, bodyHtml: string, footerText: string): string {
+  return `<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>${escapeHtml(title)}</title>
+</head>
+<body style="margin:0;padding:0;background-color:#fdfbf7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#18181b;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#fdfbf7;padding:28px 14px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:580px;background-color:#ffffff;border:2.5px solid #18181b;border-radius:20px;box-shadow:6px 6px 0 #18181b;overflow:hidden;">
+          <tr>
+            <td style="padding:22px 26px;background-color:#111115;border-bottom:2.5px solid #18181b;">
+              <table role="presentation" cellspacing="0" cellpadding="0">
+                <tr>
+                  <td style="background-color:#facc15;color:#18181b;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:900;font-size:14px;padding:6px 10px;border-radius:8px;border:2px solid #18181b;">&lt;/&gt;</td>
+                  <td style="padding-left:12px;color:#fafafa;font-weight:800;font-size:16px;letter-spacing:-0.01em;">Arslan Görkem Şimşek</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:26px;">
+              ${bodyHtml}
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:16px 26px;background-color:#f4efe6;border-top:2px solid #18181b;font-size:12px;color:#52525b;text-align:center;">
+              ${footerText}
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+}
+
+function buildOwnerEmailHtml(params: {
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+  locale: 'tr' | 'en';
+  ip: string;
+}): string {
+  const safeName = escapeHtml(params.name);
+  const safeEmail = escapeHtml(params.email);
+  const safeSubject = escapeHtml(params.subject);
+  const safeMessage = escapeHtml(params.message).replace(/\n/g, '<br />');
+
+  const body = `
+    <p style="margin:0 0 6px;font-size:12px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#52525b;">Yeni İletişim Formu Mesajı</p>
+    <h1 style="margin:0 0 18px;font-size:21px;line-height:1.3;color:#18181b;">${safeSubject}</h1>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#f4efe6;border:2px solid #18181b;border-radius:12px;margin-bottom:20px;">
+      <tr>
+        <td style="padding:12px 16px;font-size:14px;line-height:1.7;">
+          <strong>Gönderen:</strong> ${safeName}<br />
+          <strong>E-posta:</strong> <a href="mailto:${safeEmail}" style="color:#18181b;text-decoration:underline;">${safeEmail}</a><br />
+          <strong>Dil / IP:</strong> ${params.locale.toUpperCase()} &bull; ${escapeHtml(params.ip)}
+        </td>
+      </tr>
+    </table>
+    <div style="padding:16px 18px;background-color:#ffffff;border:2px solid #18181b;border-radius:12px;font-size:15px;line-height:1.65;color:#18181b;margin-bottom:22px;">
+      ${safeMessage}
+    </div>
+    <a href="mailto:${safeEmail}?subject=${encodeURIComponent(`Re: ${params.subject}`)}" style="display:inline-block;padding:11px 22px;background-color:#facc15;color:#18181b;font-weight:800;font-size:14px;text-decoration:none;border:2px solid #18181b;border-radius:999px;">Doğrudan Yanıtla &rarr;</a>
+  `;
+
+  return wrapEmailLayout(
+    `[${params.locale.toUpperCase()}] ${params.subject}`,
+    body,
+    'Bu bildirim <a href="https://arslangorkemsimsek.com.tr" style="color:#18181b;font-weight:700;">arslangorkemsimsek.com.tr</a> iletişim formu üzerinden gönderildi.'
+  );
+}
+
+function buildAutoReplyHtml(name: string, locale: 'tr' | 'en'): string {
+  const safeName = escapeHtml(name);
+  if (locale === 'en') {
+    const body = `
+      <p style="margin:0 0 8px;font-size:12px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#059669;">Message Received</p>
+      <h1 style="margin:0 0 14px;font-size:22px;line-height:1.3;color:#18181b;">Hi ${safeName}! 👋</h1>
+      <p style="margin:0 0 14px;font-size:15px;line-height:1.65;color:#3f3f46;">
+        Thanks for reaching out — I’ve received your message and will get back to you as soon as I can.
+      </p>
+      <p style="margin:0 0 22px;font-size:15px;line-height:1.65;color:#3f3f46;">
+        Best regards,<br />
+        <strong style="color:#18181b;">Arslan Görkem Şimşek</strong>
+      </p>
+      <a href="https://arslangorkemsimsek.com.tr/en/" style="display:inline-block;padding:11px 22px;background-color:#38bdf8;color:#18181b;font-weight:800;font-size:14px;text-decoration:none;border:2px solid #18181b;border-radius:999px;">Visit Website &rarr;</a>
+    `;
+    return wrapEmailLayout(
+      'I received your message!',
+      body,
+      'You received this automated confirmation from <a href="https://arslangorkemsimsek.com.tr/en/" style="color:#18181b;font-weight:700;">arslangorkemsimsek.com.tr</a>.'
+    );
+  }
+
+  const body = `
+    <p style="margin:0 0 8px;font-size:12px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#059669;">Mesajın Ulaştı</p>
+    <h1 style="margin:0 0 14px;font-size:22px;line-height:1.3;color:#18181b;">Merhaba ${safeName}! 👋</h1>
+    <p style="margin:0 0 14px;font-size:15px;line-height:1.65;color:#3f3f46;">
+      Mesajın bana ulaştı, teşekkürler! En kısa sürede inceleyip sana dönüş yapacağım.
+    </p>
+    <p style="margin:0 0 22px;font-size:15px;line-height:1.65;color:#3f3f46;">
+      Sevgiler,<br />
+      <strong style="color:#18181b;">Arslan Görkem Şimşek</strong>
+    </p>
+    <a href="https://arslangorkemsimsek.com.tr" style="display:inline-block;padding:11px 22px;background-color:#facc15;color:#18181b;font-weight:800;font-size:14px;text-decoration:none;border:2px solid #18181b;border-radius:999px;">Siteye Dön &rarr;</a>
+  `;
+  return wrapEmailLayout(
+    'Mesajın ulaştı!',
+    body,
+    'Bu otomatik onay mesajı <a href="https://arslangorkemsimsek.com.tr" style="color:#18181b;font-weight:700;">arslangorkemsimsek.com.tr</a> iletişim formu üzerinden gönderildi.'
+  );
+}
+
 async function sendResendEmail(
   apiKey: string,
-  payload: { from: string; to: string[]; reply_to?: string; subject: string; text: string }
+  payload: { from: string; to: string[]; reply_to?: string; subject: string; text: string; html?: string }
 ): Promise<boolean> {
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
@@ -375,6 +504,7 @@ export default {
       reply_to: email,
       subject: `[${locale.toUpperCase()}] ${subject}`,
       text: `Ad: ${name}\nE-posta: ${email}\nDil: ${locale}\nIP: ${ip}\n\n${message}`,
+      html: buildOwnerEmailHtml({ name, email, subject, message, locale, ip }),
     });
 
     if (!ownerSent) {
@@ -386,6 +516,7 @@ export default {
       to: [email],
       subject: msg.autoReplySubject,
       text: msg.autoReplyBody(name),
+      html: buildAutoReplyHtml(name, locale),
     });
 
     return jsonResponse({ ok: true }, 200, headers);

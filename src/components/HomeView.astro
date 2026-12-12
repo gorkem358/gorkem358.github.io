@@ -357,8 +357,8 @@ const terminalCommands = [...Object.keys(t.terminal.commands), 'joke', 'secret']
           .catch(() => {});
       }
 
-      btn?.addEventListener('click', async (e) => {
-        if (pending) return;
+      btn?.addEventListener('click', async () => {
+        if (pending || !(btn instanceof HTMLElement)) return;
 
         const showError = () => {
           if (msgEl) {
@@ -371,7 +371,8 @@ const terminalCommands = [...Object.keys(t.terminal.commands), 'joke', 'secret']
             msgEl.textContent = pickCoffeeReaction();
             msgEl.classList.remove('is-error');
           }
-          const rect = e.currentTarget.getBoundingClientRect();
+          // Capture button before any await — e.currentTarget is null after yield.
+          const rect = btn.getBoundingClientRect();
           launchConfetti(rect.left + rect.width / 2, rect.top);
         };
 
@@ -385,7 +386,7 @@ const terminalCommands = [...Object.keys(t.terminal.commands), 'joke', 'secret']
         }
 
         pending = true;
-        btn?.setAttribute('disabled', 'true');
+        btn.setAttribute('disabled', 'true');
         try {
           const nickname = localStorage.getItem('snake-nickname') || '';
           const res = await fetch(coffeeApi, {
@@ -414,7 +415,7 @@ const terminalCommands = [...Object.keys(t.terminal.commands), 'joke', 'secret']
           showError();
         } finally {
           pending = false;
-          btn?.removeAttribute('disabled');
+          btn.removeAttribute('disabled');
         }
       });
     }

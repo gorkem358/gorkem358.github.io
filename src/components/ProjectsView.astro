@@ -53,9 +53,15 @@ const categories = Array.from(new Set(sortedProjects.map((p) => p.category)));
                 <span class="here-badge">📍 {t.projects.youAreHere}</span>
               )}
               {!project.isCurrentSite && project.live && (
-                <a href={project.live} target="_blank" rel="noopener noreferrer" class="btn btn--primary">
-                  {t.projects.viewLive} ↗
-                </a>
+                project.live.startsWith('/') ? (
+                  <a href={project.live} class="btn btn--primary">
+                    {t.projects.viewForm} →
+                  </a>
+                ) : (
+                  <a href={project.live} target="_blank" rel="noopener noreferrer" class="btn btn--primary">
+                    {t.projects.viewLive} ↗
+                  </a>
+                )
               )}
             </div>
           </article>

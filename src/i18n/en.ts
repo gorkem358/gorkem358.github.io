@@ -237,8 +237,21 @@ export const en = {
     filterAll: 'All',
     viewCode: 'Code',
     viewLive: 'Live',
+    viewForm: 'Try the form',
     youAreHere: 'You’re here',
     items: [
+      {
+        title: 'ÇizBakalım AI',
+        category: 'Web',
+        year: '2026',
+        description:
+          'Draw in 10 seconds, let Gemini guess and roast your sketch. Solo play, shareable story cards, and a public gallery.',
+        tags: ['React', 'TypeScript', 'Vite', 'Gemini', 'Supabase', 'Netlify'],
+        github: '',
+        live: 'https://cizbakalimai.netlify.app/',
+        isCurrentSite: false,
+        accent: 'sky',
+      },
       {
         title: 'ATK Filo',
         category: 'Full-Stack',
@@ -268,10 +281,10 @@ export const en = {
         category: 'Infra',
         year: '2026',
         description:
-          'Cloudflare Worker gateway for static sites with honeypot, rate limiting, Turnstile verification, and localized auto-reply emails.',
+          'Cloudflare Worker that powers this site’s contact form: honeypot, rate limiting, Turnstile, and localized auto-replies.',
         tags: ['Cloudflare Workers', 'Resend', 'Turnstile', 'TypeScript'],
         github: '',
-        live: '',
+        live: '/en/contact',
         isCurrentSite: false,
         accent: 'pink',
       },

@@ -236,8 +236,21 @@ export const tr = {
     filterAll: 'Tümü',
     viewCode: 'Kod',
     viewLive: 'Canlı',
+    viewForm: 'Formu Dene',
     youAreHere: 'Buradasın',
     items: [
+      {
+        title: 'ÇizBakalım AI',
+        category: 'Web',
+        year: '2026',
+        description:
+          '10 saniyede çiz, Gemini jüri tahmin etsin ve roastlasın. Solo oyun, paylaşılabilir story kartı ve herkese açık galeri.',
+        tags: ['React', 'TypeScript', 'Vite', 'Gemini', 'Supabase', 'Netlify'],
+        github: '',
+        live: 'https://cizbakalimai.netlify.app/',
+        isCurrentSite: false,
+        accent: 'sky',
+      },
       {
         title: 'ATK Filo',
         category: 'Full-Stack',
@@ -267,10 +280,10 @@ export const tr = {
         category: 'Infra',
         year: '2026',
         description:
-          'Statik siteler için honeypot, rate-limit, Turnstile doğrulaması ve dile duyarlı otomatik yanıt sunan Cloudflare Worker servisi.',
+          'Bu sitedeki iletişim formunu güçlendiren Cloudflare Worker: honeypot, rate-limit, Turnstile ve dile duyarlı otomatik yanıt.',
         tags: ['Cloudflare Workers', 'Resend', 'Turnstile', 'TypeScript'],
         github: '',
-        live: '',
+        live: '/iletisim',
         isCurrentSite: false,
         accent: 'pink',
       },

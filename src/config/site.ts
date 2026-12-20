@@ -7,7 +7,7 @@ export const SITE = {
   location: 'İzmir, Türkiye',
   social: {
     github: 'https://github.com/gorkem358',
-    linkedin: 'https://www.linkedin.com/in/arslangorkemsimsek',
+    linkedin: 'https://www.linkedin.com/in/agorkemsimsek/',
     medium: 'https://medium.com/@arslangorkemsimsek',
   },
   seo: {

@@ -241,6 +241,18 @@ export const en = {
     youAreHere: 'You’re here',
     items: [
       {
+        title: 'LangFlip',
+        category: 'Extension',
+        year: '2026',
+        description:
+          'Chrome & Firefox extension for real-time chat and voice note translation in 100+ languages across WhatsApp, Telegram, Discord, Instagram, and more.',
+        tags: ['Manifest V3', 'JavaScript', 'Chrome & Firefox', 'DeepL / Gemini', 'Whisper / Groq', 'i18n & RTL'],
+        github: '',
+        live: 'https://langflip.github.io',
+        isCurrentSite: false,
+        accent: 'pink',
+      },
+      {
         title: 'ÇizBakalım AI',
         category: 'Web',
         year: '2026',

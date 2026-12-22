@@ -240,6 +240,18 @@ export const tr = {
     youAreHere: 'Buradasın',
     items: [
       {
+        title: 'LangFlip',
+        category: 'Extension',
+        year: '2026',
+        description:
+          'WhatsApp, Telegram, Discord, Instagram ve daha fazlası için 100+ dilde anlık sohbet ve sesli mesaj çevirisi sunan Chrome & Firefox eklentisi.',
+        tags: ['Manifest V3', 'JavaScript', 'Chrome & Firefox', 'DeepL / Gemini', 'Whisper / Groq', 'i18n & RTL'],
+        github: '',
+        live: 'https://langflip.github.io',
+        isCurrentSite: false,
+        accent: 'pink',
+      },
+      {
         title: 'ÇizBakalım AI',
         category: 'Web',
         year: '2026',

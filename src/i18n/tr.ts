@@ -245,7 +245,7 @@ export const tr = {
         year: '2026',
         description:
           'WhatsApp, Telegram, Discord, Instagram ve daha fazlası için 100+ dilde anlık sohbet ve sesli mesaj çevirisi sunan Chrome & Firefox eklentisi.',
-        tags: ['Manifest V3', 'JavaScript', 'Chrome & Firefox', 'DeepL / Gemini', 'Whisper / Groq', 'i18n & RTL'],
+        tags: ['JavaScript', 'Manifest V3', 'WebExtensions API', 'Content Scripts', 'AI APIs', 'i18n & RTL'],
         github: '',
         live: 'https://langflip.github.io',
         isCurrentSite: false,

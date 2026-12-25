@@ -241,6 +241,18 @@ export const en = {
     youAreHere: 'You’re here',
     items: [
       {
+        title: 'Send Flowers',
+        category: 'Web',
+        year: '2026',
+        description:
+          'Send a growing digital bouquet with a message, procedural SVG animation, and a short link — fully serverless.',
+        tags: ['Vanilla JavaScript', 'Procedural SVG', 'Web Audio API', 'HTML5 Canvas', 'Netlify'],
+        github: '',
+        live: 'https://send-flowers.netlify.app/',
+        isCurrentSite: false,
+        accent: 'mint',
+      },
+      {
         title: 'LangFlip',
         category: 'Extension',
         year: '2026',
